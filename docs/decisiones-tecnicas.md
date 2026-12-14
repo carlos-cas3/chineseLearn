@@ -89,6 +89,9 @@ Recomendación actualizada: Piper local para las 300 palabras, con el script en 
 
 Volumen y precio, medidos el 2026-12-14: la semilla tiene 482 caracteres chinos en total (1,61 por palabra). A la tarifa de Azure de 15 USD por millón de caracteres, las 300 palabras cuestan 0,007 USD; con una frase de ejemplo por palabra, 4.082 caracteres, 0,06 USD. El HSK 3.0 completo (11.000 palabras, 17.673 caracteres) cuesta 0,27 USD, y con dos frases por palabra, 4,22 USD. El plan gratuito F0 incluye 500.000 caracteres al mes, mil veces el dataset, pero no concede derechos sobre la salida. El costo es único: los mp3 quedan en disco y el proveedor no participa en el repaso.
 
+Estado: proveedor decidido (2026-12-14). Azure Speech con recurso Standard S0, voz por defecto `zh-CN-XiaoxiaoNeural`, pendiente de confirmar de oído. Los mp3 viven fuera del repositorio (`audio/` está en `.gitignore`) y el generador versionado es `scripts/generate_audio.py`.
+
+
 
 
 ## D7. Algoritmo de repaso

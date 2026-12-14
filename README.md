@@ -69,6 +69,19 @@ select count(*) from information_schema.tables
 where table_schema = 'public';   -- 8 tablas + v_due
 ```
 
+## Audio
+
+Los mp3 no se versionan: se generan una vez en local. `scripts/generate_audio.py` usa Azure Speech con un recurso Standard S0 —el plan gratuito F0 no concede derecho a publicar el audio— y escribe `audio/hsk1/{id}.mp3`, más `audio/provenance.json` con proveedor, voz y fecha.
+
+```bash
+export AZURE_SPEECH_KEY=...        # en PowerShell: $env:AZURE_SPEECH_KEY="..."
+export AZURE_SPEECH_REGION=eastus
+python scripts/generate_audio.py --dry-run   # plan y costo, sin llamar a Azure
+python scripts/generate_audio.py             # genera y llena word.audio_url
+```
+
+Es reejecutable: omite los archivos que ya existen, y `--force` regenera. `--limit 5` sirve para probar la voz antes de gastar los 482 caracteres del lote completo.
+
 ## Conexión
 
 ```
