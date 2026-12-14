@@ -1,0 +1,153 @@
+# Decisiones técnicas
+
+Borrador de trabajo. No es evidencia: es el registro de las decisiones que faltan para construir. Cada una tiene opciones, recomendación y estado. Las que dependen de tu criterio quedan en «pendiente» hasta que las confirmes.
+
+Estado: 2026-12-14. Documentos de apoyo: «evidencia-y-busquedas.md» y «plataformas-comparadas.md», ambos en `docs/`.
+
+## D1. Qué lista HSK se usa (bloquea todo lo demás)
+
+Hay dos documentos con cifras distintas y no son intercambiables:
+- Estándar de competencia GF0025-2021: nivel 1 = 500 palabras y 300 caracteres. Es un documento de enseñanza, no el programa del examen.
+- Programa del examen HSK 3.0: nivel 1 = 300 palabras, 246 caracteres de reconocimiento y 0 de escritura a mano. La lista de 100 caracteres para escribir es compartida entre los niveles 1 y 2 y se evalúa desde el nivel 2.
+
+Verificado el 2026-12-14 contra el PDF oficial del programa (406 páginas, enlazado desde chinesetest.cn): la tabla de vocabulario del nivel 1 termina en la entrada 300 (做饭) y la de caracteres de reconocimiento en la 246 (做). El índice separa «HSK 词汇大纲» (nivel 1 en la página 77) y «HSK 汉字大纲» (nivel 1 en la página 353), y la lista de escritura aparece como «HSK（一级）~（二级）书写字» en la página 374, con 100 entradas.
+
+Decisión: se usa la lista del examen HSK 3.0, porque el objetivo es la certificación. El nivel 1 son 300 palabras; los caracteres son de reconocimiento, no de escritura. Estado: cerrado. La lista está extraída en `db/seed_hsk1.sql` (300 palabras con pinyin y categoría gramatical; las glosas quedan pendientes de D5).
+
+## D2. Contrato de datos de la palabra
+
+Campos mínimos por entrada: id, hanzi simplificado, pinyin con marcas de tono, pinyin numérico, glosa (en el idioma que se decida), audio_url, nivel HSK, orden de frecuencia, descomposición en componentes, notas.
+
+Decisiones asociadas:
+- La unidad es la palabra, no el carácter (tu hipótesis 1). El carácter queda como campo derivado.
+- Los politonos (多音字) y la arena tonal (不 bù/bú, 一 yī/yí/yì) se guardan con el tono de cita en pinyin y el audio refleja la pronunciación real. Sin esto, el audio y el texto se contradicen.
+- El pinyin se guarda también en numérico para búsquedas y para el modo sin tonos.
+
+Estado: cerrado. Se usan los campos del esquema `db/schema.sql`: hanzi, pinyin con tono, pinyin numérico, categoría, glosa, audio, nivel HSK, frecuencia y notas. La unidad es la palabra; el carácter queda como entidad derivada.
+
+## D3. Orden de revelado de la tarjeta
+
+Recomendación: mostrar el carácter, dejar 5 segundos, y luego revelar pinyin, glosa y audio. Respaldo: Chung 2002 y 2007, donde la presentación simultánea produjo atención dividida y el carácter primero mejoró la retención a dos semanas. Es lo contrario de «todo junto», que es como estaba formulado el plan original.
+
+Estado: recomendado, con evidencia.
+
+## D4. Cuántas direcciones y cuándo
+
+Opciones: solo reconocimiento (carácter → sonido y significado), solo producción (audio o significado → carácter), o ambas como tarjetas separadas con estado FSRS independiente.
+
+La evidencia no decide: Rowland 2014 favorece el recuerdo sobre el reconocimiento en el subconjunto de alta exposición, pero Yang 2021 no encuentra diferencia en el aula. Duplicar direcciones duplica la carga diaria.
+
+Recomendación: arrancar con reconocimiento; añadir producción cuando la palabra lleve un mes estable. Estado: pendiente.
+
+## D5. Idioma de las glosas
+
+Opciones:
+- Inglés con CC-CEDICT desde el inicio, español después.
+- Español desde el inicio, con CC-CEDICT como base traducida y revisada a mano.
+
+Dato que cambia el cálculo: CC-CEDICT está bajo CC BY-SA 4.0. Permite uso comercial con atribución, pero las mejoras y añadidos deben compartirse bajo la misma licencia. Una capa de glosas en español derivada de CC-CEDICT cae en esa obligación.
+
+Para 300–500 entradas, traducir y revisar a mano es viable en pocos días. Mi recomendación es español como idioma principal, con un campo `gloss_en` opcional, y decidirlo ahora porque cambia el esquema de datos. Si priorizas velocidad, inglés primero es aceptable, pero deja `gloss_lang` en el esquema desde el día uno.
+
+Estado: cerrado. Español como idioma principal (`gloss_es`) e inglés opcional (`gloss_en`).
+
+## D6. Audio
+
+No es el único punto técnico abierto, pero es el más caro. Opciones:
+- TTS neuronal en la nube, con caché de un mp3 por palabra y por frase de ejemplo.
+- Grabaciones humanas, que es lo que usan Du Chinese y Pleco; inviable a escala personal sin presupuesto.
+- Audios de mazos ya existentes, con licencia incierta.
+
+Recomendación: TTS con caché. Verificar antes los términos de uso del proveedor sobre almacenar y servir el audio generado. HanziHero usa TTS y lo declara; es suficiente para estudiar lectura.
+
+Pendiente de verificar: licencia de salida del proveedor elegido (Azure, Google o ElevenLabs).
+
+## D7. Algoritmo de repaso
+
+Recomendación: FSRS con retención objetivo 0,90, usando py-fsrs en el backend o ts-fsrs en el frontend (MIT, mantenidos por el proyecto open-spaced-repetition). Alternativa mínima: SM-2, suficiente para 300 palabras.
+
+Lo que la evidencia no justifica es inventar un algoritmo propio: no hay ensayo que compare FSRS con SM-2 en aprendizaje, y el benchmark mide predicción. Lo que sí importa es la longitud del intervalo (larga para retención diferida) y la personalización.
+
+Estado: recomendado.
+
+## D8. Qué significa «palabra dominada»
+
+Sin definición operativa no hay progreso ni meta diaria. Opciones: tres aciertos consecutivos con intervalo de 21 días o más; o estabilidad FSRS de 30 días o más; o ambas más un acierto en producción.
+
+Recomendación: estabilidad FSRS ≥ 30 días y al menos un acierto en producción. Mostrar dos contadores separados: reconocidas y dominadas.
+
+Estado: cerrado. Dominada = estabilidad FSRS ≥ 30 días y al menos un acierto en producción; dos contadores separados, reconocidas y dominadas.
+
+## D9. Licencias y atribución
+
+- CC-CEDICT: CC BY-SA 4.0. Atribuir en una página de fuentes y compartir bajo la misma licencia cualquier añadido.
+- Lista HSK: es un documento oficial; para uso personal el riesgo es bajo, pero si publicas, cita la fuente y no redistribuyas el PDF.
+- TTS: revisar términos del proveedor.
+- Fuentes de audio de terceros: no usar sin licencia explícita.
+
+Estado: pendiente de redactar la página de atribuciones.
+
+## D10. Qué se registra para poder medir
+
+Cada repaso debe guardar: id de tarjeta, dirección, calificación, latencia, marca de tiempo y si hubo audio. Sin esto no se puede calcular retención a 30 días ni saber si el sistema funciona.
+
+Advertencia: con n=1 y 300 palabras, lo que vas a medir es adherencia y usabilidad, no eficacia del método. Sirve para iterar el producto, no para concluir sobre la teoría.
+
+## D11. Tipo de base de datos y cómo se guarda el progreso
+
+No depende de D1: el esquema es el mismo con 300 o 500 palabras. Depende de D2, D5 y D8 solo en los valores (qué campos se llenan, en qué idioma, cuándo se considera dominada), no en la estructura, que ya soporta las opciones.
+
+Opciones:
+
+- Relacional (PostgreSQL o SQLite): tablas de palabras, caracteres, tarjetas y repasos, con claves foráneas y SQL.
+- Grafo (Neo4j y similares): nodos y aristas para palabras, caracteres y componentes.
+- Documental (MongoDB, Firestore): un documento por palabra con sus tarjetas y repasos dentro.
+- Solo local (IndexedDB o SQLite en el navegador), sin servidor.
+
+Lo que muestra la comparación: los datos de repaso son tabulares y con relaciones fijas (una palabra tiene tarjetas, una tarjeta tiene repasos), y las preguntas que vas a hacer son agregaciones («cuántas tarjetas vencen hoy», «retención a 30 días», «cuántas dominadas»). Eso es el caso de uso relacional. Una base de grafos se justifica cuando el recorrido de relaciones es la consulta principal y la profundidad es variable; aquí la profundidad es de uno o dos saltos. Una base documental se justifica cuando cada registro se lee entero y cambia de forma; aquí el repaso se agrega por tarjeta y necesita una transacción entre dos tablas.
+
+El único dato con forma de grafo es la descomposición de caracteres en componentes. Make Me a Hanzi la publica como árbol IDS para más de 9000 caracteres. Es un árbol pequeño —cientos de nodos para 300–500 palabras— y cabe como tabla de aristas (`glyph_component`) en la misma base relacional, recorrida con una consulta recursiva cuando haga falta. No justifica un motor aparte. Las otras familias (clave-valor, columna, vector) resuelven problemas que aquí no existen: caché, analítica a gran escala, búsqueda semántica.
+
+Recomendación: PostgreSQL relacional. En local, con pgAdmin4; si más adelante se publica, el mismo esquema pasa a un Postgres gestionado (Supabase o Neon) sin cambios. SQLite queda descartado por ahora. Lo que no recomiendo es empezar con documento o grafo.
+
+Esquema mínimo (nombres provisionales). El DDL ejecutable está en `db/schema.sql`:
+
+- `word`: id, hanzi, pinyin_toned, pinyin_numeric, pos, gloss_es, gloss_en, audio_url, hsk_level, freq_rank, notes.
+- `glyph`: hanzi (PK), radical, stroke_count, ids, gloss. El carácter como entidad derivada, no como unidad de estudio.
+- `glyph_component`: parent, child, position (PK compuesta). La tabla de aristas de la descomposición.
+- `card`: id, word_id, direction ('recognition' | 'production'), state, step, stability, difficulty, due, last_review, reps, lapses, suspended. `UNIQUE(word_id, direction)` para que reimportar la lista no duplique tarjetas; la columna `direction` se crea desde el día uno aunque D4 aún no esté cerrada.
+- `review`: id, card_id, client_review_id UNIQUE, rating (1–4), reviewed_at, elapsed_days, scheduled_days, duration_ms, audio_played, prev_state, prev_stability, prev_difficulty.
+- `reading` y `reading_word`: texto y posiciones de cada palabra; el estado se deriva de `card` al renderizar.
+- `fsrs_preset`: parámetros y retención deseada, versionados.
+
+Cómo se guarda un repaso (una transacción, dos escrituras):
+
+1. El cliente envía tarjeta, calificación, hora y `client_review_id`.
+2. El servidor lee la tarjeta, calcula los días transcurridos y llama al planificador FSRS; obtiene el estado nuevo y el registro del repaso.
+3. En una sola transacción: inserta la fila en `review` y actualiza `card` con el estado nuevo.
+4. Si el cliente reintenta por un corte de red, el `client_review_id` único hace que el reintento no duplique el repaso ni vuelva a mover el intervalo.
+
+Reglas que evitan los errores caros:
+
+- `review` es de solo agregado: no se edita ni se borra. Es la fuente para reoptimizar FSRS y para medir; `card` es el estado vigente, una caché que se puede reconstruir desde el historial.
+- Nada de estadísticas derivadas guardadas (racha, retención, dominadas): se calculan por consulta. Si luego pesan, se materializan, pero no se mantienen a mano.
+- Fechas en UTC; el corte del día se calcula en la zona del usuario. El error clásico de los SRS es mezclar fechas locales con UTC.
+- El audio no va en la base: `audio_url` apunta a un archivo estático o a un bucket (Supabase Storage). La base guarda la ruta y el estado de generación.
+- Copia de seguridad: `pg_dump` diario o export JSON. Con este volumen, un archivo de texto es suficiente.
+
+Estado: decidido. PostgreSQL local en pgAdmin4. La base se llama `chinese_learn`; el esquema está en `db/schema.sql` y las instrucciones en `db/README.md`.
+
+## Orden de construcción propuesto
+
+1. Verificar la lista HSK oficial y fijar D1. Sin esto no hay alcance.
+2. Cerrar D2, D5, D8 y D11: campos, idioma de glosas, definición de dominio y persistencia.
+3. Semilla de 300 palabras (hecha en `db/seed_hsk1.sql`); faltan audio TTS y glosas revisadas.
+4. Rebanada vertical: una dirección, FSRS, audio, progreso guardado. Una semana.
+5. Piloto de cuatro semanas con registro completo.
+6. Después: segunda dirección, lecturas cortas con palabras resaltadas y componentes.
+
+## Lo que la investigación ya no puede resolver
+
+- No hay evidencia sobre repaso bidireccional en chino: es decisión de diseño, no búsqueda.
+- No hay evidencia sobre lectores graduados en chino para adultos con grupo de control: si los usas, es por analogía con el aprendizaje incidental en otras lenguas.
+- No hay umbral de dominio validado: cualquier cifra que elijas es operativa, no empírica.

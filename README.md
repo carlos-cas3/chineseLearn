@@ -1,0 +1,97 @@
+# chineseLearn
+
+Sistema de repaso espaciado para el vocabulario del HSK 1: 300 palabras, tarjetas en una sola dirección, audio y progreso guardado.
+
+Estado al 2026-12-14: planificación cerrada y base de datos creada. Todavía no hay aplicación.
+
+## Estructura
+
+```
+.
+├── docs/                      Documentos de trabajo (decisiones, evidencia, comparación de plataformas)
+├── db/
+│   ├── schema.sql             DDL: tablas, índices y vista v_due
+│   ├── seed_hsk1.sql          Las 300 palabras del HSK 1 (reejecutable)
+│   ├── setup.ps1              Atajo para Windows con PostgreSQL instalado
+│   └── README.md              Paso a paso manual y consultas útiles
+├── research/
+│   └── s2_abstracts.json      Metadatos de Semantic Scholar de las fuentes citadas (16 artículos)
+└── docker-compose.yml         PostgreSQL 17 en contenedor, con esquema y semilla ya cargados
+```
+
+Lo que se versiona es el esquema y la semilla, nunca los datos de tu base ni tus credenciales. Ver `.gitignore`.
+
+## Crear la base
+
+### Opción A: contenedor (sirve en cualquier sistema)
+
+Necesita Docker en marcha. Escucha en el puerto 5433 para no chocar con un PostgreSQL local en el 5432.
+
+```bash
+cp .env.example .env      # cambia la contraseña
+docker compose up -d
+```
+
+El contenedor ejecuta `db/schema.sql` y `db/seed_hsk1.sql` la primera vez que crea el volumen. Verificar:
+
+```bash
+docker compose exec db psql -U postgres -d chinese_learn -c "select count(*) from word;"   -- 300
+```
+
+Desde cero (borra los datos del contenedor):
+
+```bash
+docker compose down -v && docker compose up -d
+```
+
+### Opción B: psql sobre un PostgreSQL ya instalado
+
+```bash
+createdb -U postgres chinese_learn
+psql -U postgres -d chinese_learn -v ON_ERROR_STOP=1 -f db/schema.sql
+psql -U postgres -d chinese_learn -v ON_ERROR_STOP=1 -f db/seed_hsk1.sql
+```
+
+### Opción C: Windows con pgAdmin 4
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\db\setup.ps1
+```
+
+Crea la base si falta, ejecuta los dos scripts y comprueba que haya 300 palabras. Se puede volver a ejecutar sin duplicar nada. Es un atajo para esta máquina; el paso a paso manual está en `db/README.md`.
+
+## Verificar
+
+```sql
+select count(*) from word;   -- 300
+
+select count(*) from information_schema.tables
+where table_schema = 'public';   -- 8 tablas + v_due
+```
+
+## Conexión
+
+```
+postgresql://postgres:<clave>@localhost:5433/chinese_learn
+```
+
+La clave va en `.env`, que no se versiona.
+
+## Documentos
+
+- `docs/decisiones-tecnicas.md` — once decisiones con su estado; es el registro que manda sobre el código.
+- `docs/evidencia-y-busquedas.md` — qué sostiene la evidencia y qué no, con las búsquedas hechas.
+- `docs/plataformas-comparadas.md` — plataformas y librerías comparadas.
+- `research/s2_abstracts.json` — metadatos de las fuentes (título, año, citas, resumen), por DOI.
+
+## Orden de construcción
+
+1. Rebanada vertical: una dirección, FSRS, audio y progreso guardado.
+2. Piloto de cuatro semanas con registro completo.
+3. Después: segunda dirección, lecturas cortas y componentes.
+
+El detalle está en `docs/decisiones-tecnicas.md`.
+
+## Licencias
+
+Pendiente la página de atribuciones (D9): CC-CEDICT es CC BY-SA 4.0, la lista HSK es del examen oficial y la salida de TTS depende del proveedor.
