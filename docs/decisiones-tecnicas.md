@@ -45,11 +45,11 @@ Opciones:
 - Inglés con CC-CEDICT desde el inicio, español después.
 - Español desde el inicio, con CC-CEDICT como base traducida y revisada a mano.
 
-Dato que cambia el cálculo: CC-CEDICT está bajo CC BY-SA 4.0. Permite uso comercial con atribución, pero las mejoras y añadidos deben compartirse bajo la misma licencia. Una capa de glosas en español derivada de CC-CEDICT cae en esa obligación.
+Dato que cambia el cálculo: CC-CEDICT está bajo CC BY-SA 4.0. Permite uso comercial con atribución, pero lo derivado debe compartirse bajo la misma licencia. Una capa de glosas en español derivada de CC-CEDICT cae en esa obligación igual que la inglesa: traducir es crear material adaptado.
 
-Para 300–500 entradas, traducir y revisar a mano es viable en pocos días. Mi recomendación es español como idioma principal, con un campo `gloss_en` opcional, y decidirlo ahora porque cambia el esquema de datos. Si priorizas velocidad, inglés primero es aceptable, pero deja `gloss_lang` en el esquema desde el día uno.
+Para 300–500 entradas, traducir y revisar a mano es viable en pocos días, pero no reduce la obligación de licencia: solo añade trabajo.
 
-Estado: cerrado. Español como idioma principal (`gloss_es`) e inglés opcional (`gloss_en`).
+Estado: cerrado (2026-12-14). Inglés como idioma principal (`gloss_en`), tomado de CC-CEDICT. El español queda descartado, no traducido. El esquema conserva `gloss_es` vacía por si algún día se retoma; la semilla no trae glosas.
 
 ## D6. Audio
 
@@ -81,6 +81,7 @@ Estado: cerrado. Dominada = estabilidad FSRS ≥ 30 días y al menos un acierto 
 ## D9. Licencias y atribución
 
 - CC-CEDICT: CC BY-SA 4.0. Atribuir en una página de fuentes y compartir bajo la misma licencia cualquier añadido.
+- La obligación no depende del idioma: usar las glosas en inglés tal cual evita traducir, no evita citar. Y por el artículo 4 (derechos sui generis sobre bases de datos), si una parte sustancial del contenido entra en nuestra base, la base de glosas pasa a ser material adaptado y debe llevar una licencia compatible. El código de la app no queda alcanzado: se puede licenciar aparte (MIT), siempre que el archivo de glosas conserve su nota CC BY-SA.
 - Lista HSK: es un documento oficial; para uso personal el riesgo es bajo, pero si publicas, cita la fuente y no redistribuyas el PDF.
 - TTS: revisar términos del proveedor.
 - Fuentes de audio de terceros: no usar sin licencia explícita.
