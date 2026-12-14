@@ -9,6 +9,7 @@ Correcciones aplicadas a la versión anterior: (1) todos los DOI quedaron verifi
 ### Pinyin y caracteres
 
 - Mostrar el carácter antes que su pinyin y su traducción aceleró el aprendizaje y mejoró la retención a dos semanas (Chung 2002, DOI 10.1080/01443410120115238; Chung 2007, DOI 10.1080/01443410601061306). En 2002 el retardo era de 5 segundos. Límites: tarea experimental con ítems aislados y, en 2007, estudiantes de secundaria.
+- Presentar el sonido antes que la escritura mejoró el recuerdo de formas nuevas en mandarín, por encima de audio al final y de presentación simultánea (Funk, Huettig e Hintz 2026, DOI 10.1037/xge0001915). Límites: mide la codificación de palabras nuevas en laboratorio, con ítems aislados; no es repaso, y no sostiene que el audio deba sonar antes de recuperar en una tarjeta de reconocimiento.
 - El pinyin escrito se reinterpreta con los sonidos de la lengua materna y puede deformar la pronunciación si no hay audio ni reglas explícitas (Bassetti 2006, DOI 10.1075/wll.9.1.07bas). Tarea fonológica, sin comparar métodos.
 - Dar pinyin junto al carácter cambia lo que el test mide: aumenta la fiabilidad y favorece a los heritage learners, menos a los aprendices extranjeros (Zhang y colaboradores 2019, DOI 10.1080/09571736.2017.1289237). Es evaluación, no instrucción.
 - El deletreo en pinyin predijo la comprensión lectora en 158 adolescentes indonesios, controlando la producción de caracteres (Xiao y colaboradores 2020, DOI 10.3389/fpsyg.2020.596680). Correlacional, sin manipulación del orden de enseñanza.

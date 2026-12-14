@@ -27,9 +27,17 @@ Estado: cerrado. Se usan los campos del esquema `db/schema.sql`: hanzi, pinyin c
 
 ## D3. Orden de revelado de la tarjeta
 
-Recomendación: mostrar el carácter, dejar 5 segundos, y luego revelar pinyin, glosa y audio. Respaldo: Chung 2002 y 2007, donde la presentación simultánea produjo atención dividida y el carácter primero mejoró la retención a dos semanas. Es lo contrario de «todo junto», que es como estaba formulado el plan original.
+Recomendación original: mostrar el carácter, dejar 5 segundos, y luego revelar pinyin, glosa y audio, con base en Chung 2002 y 2007, donde la presentación simultánea produjo atención dividida y el carácter primero mejoró la retención a dos semanas.
 
-Estado: recomendado, con evidencia.
+Estado: cerrado (2026-12-14). Dos pasos, sin reloj.
+
+- Frente: solo el carácter. Nada más: si el pinyin está visible, se lee el pinyin y no la forma escrita.
+- Revelado: a pedido, al tocar. Se descarta la cuenta atrás de 5 segundos: ese intervalo era el montaje fijo del experimento con el que Chung midió el orden, no el hallazgo que se replicó, y una tarjeta que revela sola interrumpe la recuperación justo cuando el usuario está por llegar.
+- Reverso: el carácter sigue visible y aparecen juntos pinyin y glosa. No se escalona la respuesta: la evidencia compara carácter primero contra todo simultáneo, y nada sostiene partir el pinyin de la glosa.
+- Audio: botón en el reverso, no en el frente. En el frente daría la respuesta, porque la lectura es lo que hay que recuperar, y quedaría como muleta durante el intento. Autoplay opcional en ajustes, apagado por defecto, disparado al revelar.
+- Después del reverso vienen los cuatro botones de calificación, que son la interfaz de D7.
+
+El audio y el orden no son la misma pregunta: Funk, Huettig e Hintz (2026) hallaron que el sonido antes que la escritura mejora el recuerdo de formas nuevas en mandarín, frente a audio al final y a presentación simultánea. Eso informa una futura tarjeta de escucha (sonido → significado), no el frente de la tarjeta de reconocimiento, donde sonar el audio regalaría la respuesta.
 
 ## D4. Cuántas direcciones y cuándo
 
