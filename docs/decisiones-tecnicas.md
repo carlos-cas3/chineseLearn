@@ -77,6 +77,17 @@ Recomendación: TTS con caché. Verificar antes los términos de uso del proveed
 
 Pendiente de verificar: licencia de salida del proveedor elegido (Azure, Google o ElevenLabs).
 
+Verificado el 2026-12-14, porque es el punto que decide la viabilidad:
+
+- Azure: los Product Terms conceden derechos de uso de la salida solo al plan pagado («For Customers of the paid tier TTS Service only, Customer may use the audio output of prebuilt neural voices... including for commercial purposes»). En el plan gratuito no hay derecho de distribución del audio generado. El plan pagado, para 300 palabras, cuesta centavos.
+- Google Cloud TTS: la documentación dice que los archivos de audio generados se pueden usar «in your applications or media». No separa gratuito de pagado. Es documentación y no el contrato, así que se usa con esa cautela.
+- Piper (local, código MIT): sin costo, sin red, reproducible. Las voces en chino tienen licencia variable: una de ellas declara Apache-2.0 y otras declaran MIT en su model card, pero hay que leer la de la voz elegida. La salida de un modelo permisivo es la vía más limpia para un repo público.
+- YouTube, o páginas como Forvo: descartado. Extraer el audio viola los términos de YouTube y los derechos de quien grabó; Forvo prohíbe la descarga masiva. El «uso personal» no autoriza la obtención.
+- Datasets abiertos (AISHELL y similares): algunos son permisivos, pero son frases, no palabras sueltas: exigirían segmentar y alinear.
+
+Recomendación actualizada: Piper local para las 300 palabras, con el script en el repositorio y los archivos de audio fuera. Si la calidad no alcanza, Azure en plan pagado, que además concede el derecho explícito de distribución.
+
+
 ## D7. Algoritmo de repaso
 
 Recomendación: FSRS con retención objetivo 0,90, usando py-fsrs en el backend o ts-fsrs en el frontend (MIT, mantenidos por el proyecto open-spaced-repetition). Alternativa mínima: SM-2, suficiente para 300 palabras.
