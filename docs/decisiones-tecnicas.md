@@ -37,9 +37,14 @@ Opciones: solo reconocimiento (carácter → sonido y significado), solo producc
 
 La evidencia no decide: Rowland 2014 favorece el recuerdo sobre el reconocimiento en el subconjunto de alta exposición, pero Yang 2021 no encuentra diferencia en el aula. Duplicar direcciones duplica la carga diaria.
 
-Recomendación: arrancar con reconocimiento; añadir producción cuando la palabra lleve un mes estable. Estado: pendiente.
+Recomendación original: arrancar con reconocimiento; añadir producción cuando la palabra lleve un mes estable.
 
-Dependencia con D8: «dominada» exige al menos un acierto en producción. Mientras D4 quede en solo reconocimiento, ninguna palabra puede alcanzar ese estado. Las dos decisiones se resuelven juntas: o se crean tarjetas de producción desde el inicio, o D8 acepta por ahora solo estabilidad, o el contador de dominadas se queda en cero hasta la segunda fase.
+Estado: cerrado (2026-12-14). Dos fases.
+
+- Fase 1, solo reconocimiento: carácter → pinyin, glosa y audio. El importador crea una tarjeta por palabra (`direction = 'recognition'`).
+- Fase 2, producción: empieza cuando se haya visto la primera pasada completa, es decir cuando las 300 palabras tengan al menos un repaso registrado. Dentro de la fase 2, cada palabra recibe su tarjeta de producción cuando su tarjeta de reconocimiento llega a estabilidad ≥ 30 días, no todas de golpe.
+
+El esquema ya soporta las dos fases sin migración: `card.direction` con `UNIQUE(word_id, direction)` permite añadir después las filas de producción sin tocar las de reconocimiento. La pantalla de repaso de la fase 1 solo necesita un sentido.
 
 ## D5. Idioma de las glosas
 
@@ -78,7 +83,7 @@ Sin definición operativa no hay progreso ni meta diaria. Opciones: tres acierto
 
 Recomendación: estabilidad FSRS ≥ 30 días y al menos un acierto en producción. Mostrar dos contadores separados: reconocidas y dominadas.
 
-Estado: cerrado. Dominada = estabilidad FSRS ≥ 30 días y al menos un acierto en producción; dos contadores separados, reconocidas y dominadas.
+Estado: cerrado (2026-12-14, ajustado a las dos fases de D4). En la fase 1, reconocida = estabilidad FSRS ≥ 30 días y el contador de dominadas no se muestra, porque exige producción. En la fase 2, dominada = estabilidad FSRS ≥ 30 días y al menos un acierto en producción. Los dos contadores, reconocidas y dominadas, se muestran separados desde que existen las dos direcciones.
 
 ## D9. Licencias y atribución
 
