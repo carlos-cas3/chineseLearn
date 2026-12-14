@@ -39,6 +39,8 @@ La evidencia no decide: Rowland 2014 favorece el recuerdo sobre el reconocimient
 
 Recomendación: arrancar con reconocimiento; añadir producción cuando la palabra lleve un mes estable. Estado: pendiente.
 
+Dependencia con D8: «dominada» exige al menos un acierto en producción. Mientras D4 quede en solo reconocimiento, ninguna palabra puede alcanzar ese estado. Las dos decisiones se resuelven juntas: o se crean tarjetas de producción desde el inicio, o D8 acepta por ahora solo estabilidad, o el contador de dominadas se queda en cero hasta la segunda fase.
+
 ## D5. Idioma de las glosas
 
 Opciones:
