@@ -82,6 +82,8 @@ python scripts/generate_audio.py             # genera y llena word.audio_url
 
 Es reejecutable: omite los archivos que ya existen, y `--force` regenera. `--limit 5` sirve para probar la voz antes de gastar los 482 caracteres del lote completo.
 
+La clave también puede ir en un `.env` en la raíz del repositorio, que está ignorado por git; el script lo lee si existe.
+
 ## Conexión
 
 ```

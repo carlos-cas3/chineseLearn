@@ -114,6 +114,21 @@ def update_urls(pairs: list[tuple[int, str]]) -> None:
     print(f"audio_url actualizado en {len(pairs)} filas.")
 
 
+def load_env_file() -> None:
+    """Carga KEY=VALUE de un .env cercano, sin sobreescribir lo que ya este en el entorno."""
+    candidates = [Path.cwd() / ".env", Path(__file__).resolve().parent.parent / ".env"]
+    for candidate in candidates:
+        if not candidate.is_file():
+            continue
+        for raw in candidate.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip().strip("'").strip('"'))
+        return
+
+
 def credentials() -> tuple[str, str]:
     key = os.environ.get("AZURE_SPEECH_KEY", "")
     region = os.environ.get("AZURE_SPEECH_REGION", "")
@@ -134,6 +149,7 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true", help="no llama a Azure ni escribe nada")
     args = ap.parse_args()
 
+    load_env_file()
     words = words_from_csv(args.csv) if args.csv else words_from_db()
     if args.limit:
         words = words[: args.limit]
