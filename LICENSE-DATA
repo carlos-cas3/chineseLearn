@@ -1,0 +1,17 @@
+# Licencia de los datos
+
+Alcance: los archivos de datos de este repositorio, en particular `db/seed_hsk1.sql` y los archivos de glosas que se añadan.
+
+Licencia: Creative Commons Atribución-CompartirIgual 4.0 Internacional (CC BY-SA 4.0).
+https://creativecommons.org/licenses/by-sa/4.0/
+
+El código (esquema, scripts, aplicación) está bajo MIT; ver `LICENSE`.
+
+## Fuentes
+
+- Lista de palabras: HSK 考试大纲 (noviembre 2025), tabla de vocabulario, nivel 1, páginas 77-84. Documento oficial del examen: se cita, no se redistribuye.
+- Glosas en inglés: CC-CEDICT (https://cc-cedict.org), CC BY-SA 4.0, cuando se importen. Se indicará si fueron modificadas.
+
+## Qué no cubre esta licencia
+
+`research/s2_abstracts.json` contiene metadatos de Semantic Scholar. Títulos, resúmenes y cifras pertenecen a sus autores y publicaciones; aquí solo se recopilan para citarlos y no se relicencian.

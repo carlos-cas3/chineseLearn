@@ -86,7 +86,7 @@ Estado: cerrado. Dominada = estabilidad FSRS ≥ 30 días y al menos un acierto 
 - TTS: revisar términos del proveedor.
 - Fuentes de audio de terceros: no usar sin licencia explícita.
 
-Estado: pendiente de redactar la página de atribuciones.
+Estado: licencias definidas el 2026-12-14. Código bajo MIT (`LICENSE`), datos bajo CC BY-SA 4.0 (`LICENSE-DATA`), con las fuentes citadas en ese mismo archivo. Queda pendiente una línea en `LICENSE-DATA` cuando se importen las glosas: fecha de la versión de CC-CEDICT usada y si hubo modificaciones.
 
 ## D10. Qué se registra para poder medir
 

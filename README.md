@@ -94,4 +94,4 @@ El detalle está en `docs/decisiones-tecnicas.md`.
 
 ## Licencias
 
-Pendiente la página de atribuciones (D9): CC-CEDICT es CC BY-SA 4.0, la lista HSK es del examen oficial y la salida de TTS depende del proveedor.
+Código bajo MIT (`LICENSE`). Datos bajo CC BY-SA 4.0 (`LICENSE-DATA`): la lista de palabras del HSK 1, y las glosas de CC-CEDICT cuando se importen, con atribución a cc-cedict.org e indicación de cambios. La salida de audio depende del proveedor de TTS (pendiente, D6).
