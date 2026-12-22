@@ -10,9 +10,19 @@ Solo Windows, con PostgreSQL instalado localmente. Abre una ventana de PowerShel
 powershell -ExecutionPolicy Bypass -File .\db\setup.ps1
 ```
 
-El script pide la contraseña de `postgres`, arranca el servicio si está detenido, crea `chinese_learn` si falta, ejecuta `schema.sql` y `seed_hsk1.sql`, y verifica que haya 300 palabras. Se puede volver a ejecutar: omite el esquema si ya existe y actualiza la semilla sin duplicar.
+El script pide la contraseña de `postgres`, arranca el servicio si está detenido, crea `chinese_learn` si falta, ejecuta `schema.sql`, `seed_hsk1.sql` y `seed_cards.sql`, y verifica que haya 300 palabras y 300 tarjetas. Se puede volver a ejecutar: omite el esquema si ya existe y actualiza la semilla sin duplicar.
 
 Si prefieres hacerlo a mano, sigue los pasos 1 a 4.
+
+El atajo puede ejecutar solo una parte: `-Choose` muestra un menú numerado (todo, esquema, palabras, tarjetas, o una combinación como `3,4`), y `-Steps` acepta la selección en línea de comandos:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\db\setup.ps1 -Steps cards
+powershell -ExecutionPolicy Bypass -File .\db\setup.ps1 -Steps schema,words
+powershell -ExecutionPolicy Bypass -File .\db\setup.ps1 -Choose
+```
+
+Valores de `-Steps`: `todo`, `schema`, `words`, `cards` (alias: `esquema`, `palabras`, `tarjetas`, `seed_hsk1`, `seed_cards`). Si pides solo las tarjetas y la base aún no tiene esquema o palabras, avisa y no ejecuta nada.
 
 ## 1. Crear la base
 
@@ -29,10 +39,13 @@ En el Query Tool, abrir `db/schema.sql` con el botón de carpeta y ejecutar con 
 
 Abrir `db/seed_hsk1.sql` en el Query Tool y ejecutar con **F5**. Son las 300 palabras del programa oficial del examen; las glosas quedan vacías hasta cerrar D5. El script es reejecutable: actualiza por `(hanzi, pinyin_toned)` en vez de duplicar.
 
+Luego abrir `db/seed_cards.sql` y ejecutar con **F5**: crea la tarjeta de reconocimiento de cada palabra (D4, fase 1). También es reejecutable: no duplica gracias a `UNIQUE(word_id, direction)`.
+
 Verificar:
 
 ```sql
 select count(*) from word;  -- 300
+select count(*) from card;  -- 300
 
 select hanzi, pinyin_toned, pos
 from word

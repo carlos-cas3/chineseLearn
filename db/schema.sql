@@ -75,7 +75,7 @@ create table card (
 );
 
 comment on table card is 'Estado vigente de una tarjeta; se actualiza en cada repaso.';
-comment on column card.state is '1 learning, 2 review, 3 relearning (py-fsrs).';
+comment on column card.state is '1 learning, 2 review, 3 relearning (FSRS).';
 
 create table review (
     id               bigint generated always as identity primary key,

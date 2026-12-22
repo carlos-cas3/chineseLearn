@@ -64,7 +64,7 @@ Dato que cambia el cálculo: CC-CEDICT está bajo CC BY-SA 4.0. Permite uso come
 
 Para 300–500 entradas, traducir y revisar a mano es viable en pocos días, pero no reduce la obligación de licencia: solo añade trabajo.
 
-Estado: cerrado (2026-12-14). Inglés como idioma principal (`gloss_en`), tomado de CC-CEDICT. El español queda descartado, no traducido. El esquema conserva `gloss_es` vacía por si algún día se retoma; la semilla no trae glosas.
+Estado: cerrado (2026-12-14). Inglés como idioma principal (`gloss_en`), tomado de CC-CEDICT. El español queda descartado, no traducido. El esquema conserva `gloss_es` vacía por si algún día se retoma; la semilla no trae glosas: se llenan con `db/glosses_cc-cedict.sql` (ver D9).
 
 ## D6. Audio
 
@@ -89,18 +89,24 @@ Recomendación actualizada: Piper local para las 300 palabras, con el script en 
 
 Volumen y precio, medidos el 2026-12-14: la semilla tiene 482 caracteres chinos en total (1,61 por palabra). A la tarifa de Azure de 15 USD por millón de caracteres, las 300 palabras cuestan 0,007 USD; con una frase de ejemplo por palabra, 4.082 caracteres, 0,06 USD. El HSK 3.0 completo (11.000 palabras, 17.673 caracteres) cuesta 0,27 USD, y con dos frases por palabra, 4,22 USD. El plan gratuito F0 incluye 500.000 caracteres al mes, mil veces el dataset, pero no concede derechos sobre la salida. El costo es único: los mp3 quedan en disco y el proveedor no participa en el repaso.
 
-Estado: proveedor decidido (2026-12-14). Azure Speech con recurso Standard S0, voz por defecto `zh-CN-XiaoxiaoNeural`, pendiente de confirmar de oído. Los mp3 viven fuera del repositorio (`audio/` está en `.gitignore`) y el generador versionado es `scripts/generate_audio.py`.
+Estado: cerrado (2026-12-14). Azure Speech con recurso Standard S0 y voz `zh-CN-XiaoxiaoNeural`: es una voz neuronal estándar de chino simplificado, la misma tarifa de 15 USD por millón de caracteres que cualquier otra voz estándar, y ya es la voz por defecto de `scripts/generate_audio.py`, así que no hay que tocar el script. Las voces HD se cobran aparte y más caras, y para palabras sueltas no aportan nada. Los mp3 viven fuera del repositorio (`audio/` está en `.gitignore`) y el generador versionado es `scripts/generate_audio.py`.
 
 
 
 
 ## D7. Algoritmo de repaso
 
-Recomendación: FSRS con retención objetivo 0,90, usando py-fsrs en el backend o ts-fsrs en el frontend (MIT, mantenidos por el proyecto open-spaced-repetition). Alternativa mínima: SM-2, suficiente para 300 palabras.
+Recomendación original: FSRS con retención objetivo 0,90, usando py-fsrs en el backend o ts-fsrs en el frontend (MIT, mantenidos por el proyecto open-spaced-repetition). Alternativa mínima: SM-2, suficiente para 300 palabras.
 
 Lo que la evidencia no justifica es inventar un algoritmo propio: no hay ensayo que compare FSRS con SM-2 en aprendizaje, y el benchmark mide predicción. Lo que sí importa es la longitud del intervalo (larga para retención diferida) y la personalización.
 
-Estado: recomendado.
+Revisión final (2026-12-14), ya con el stack de D12:
+
+- La evidencia no cambió: sigue sin existir un ensayo aleatorizado que compare FSRS con SM-2 en resultados de aprendizaje. El benchmark público de FSRS (unos 350 millones de repasos de 10.000 colecciones, ejecutado por sus propios desarrolladores) mide predicción del recuerdo: log loss 0,346 para FSRS-6 (el que usa Anki) y 0,340 para FSRS-7, frente a 0,722 para SM-2. La cifra que suele citarse de «20–30 % menos repasos para la misma retención» sale de simulaciones, no de un estudio con estudiantes.
+- Con el backend en Go, la librería es go-fsrs v4 (`github.com/open-spaced-repetition/go-fsrs/v4`, MIT, del mismo proyecto open-spaced-repetition, e implementa FSRS-6). Trae planificador, optimizador y simulador. py-fsrs y ts-fsrs quedan descartados porque el repaso se calcula en el servidor.
+- SM-2 queda descartado: escribirlo a mano en Go costaría casi lo mismo que importar go-fsrs y predicaría peor.
+
+Estado: cerrado (2026-12-14). FSRS-6 con retención objetivo 0,90, ejecutado en el backend Go con go-fsrs v4. La decisión se apoya en que FSRS predice mejor el recuerdo y en que la librería está mantenida, no en una ventaja de aprendizaje demostrada, que no existe en la literatura.
 
 ## D8. Qué significa «palabra dominada»
 
@@ -118,13 +124,17 @@ Estado: cerrado (2026-12-14, ajustado a las dos fases de D4). En la fase 1, reco
 - TTS: revisar términos del proveedor.
 - Fuentes de audio de terceros: no usar sin licencia explícita.
 
-Estado: licencias definidas el 2026-12-14. Código bajo MIT (`LICENSE`), datos bajo CC BY-SA 4.0 (`LICENSE-DATA`), con las fuentes citadas en ese mismo archivo. Queda pendiente una línea en `LICENSE-DATA` cuando se importen las glosas: fecha de la versión de CC-CEDICT usada y si hubo modificaciones.
+Estado: licencias definidas el 2026-12-14. Código bajo MIT (`LICENSE`), datos bajo CC BY-SA 4.0 (`LICENSE-DATA`), con las fuentes citadas en ese mismo archivo. Las glosas se importaron el 2026-12-14 desde CC-CEDICT (versión con fecha 2026-12-14T02:06:03Z); `LICENSE-DATA` ya lleva la versión usada y la nota de cambios.
 
 ## D10. Qué se registra para poder medir
 
 Cada repaso debe guardar: id de tarjeta, dirección, calificación, latencia, marca de tiempo y si hubo audio. Sin esto no se puede calcular retención a 30 días ni saber si el sistema funciona.
 
 Advertencia: con n=1 y 300 palabras, lo que vas a medir es adherencia y usabilidad, no eficacia del método. Sirve para iterar el producto, no para concluir sobre la teoría.
+
+Para qué sirve: es la materia prima de las métricas del piloto. Sin esas columnas no se puede calcular retención a 30 días, adherencia, tiempo por repaso, si el audio se usa, ni reoptimizar los pesos de FSRS con el historial propio. No es una decisión entre alternativas: es el mínimo que debe guardar cada repaso, y el esquema ya lo implementa en la tabla `review` (la dirección está en `card.direction`).
+
+Estado: cerrado (2026-12-14). La tabla `review` ya guarda los campos listados.
 
 ## D11. Tipo de base de datos y cómo se guarda el progreso
 
@@ -170,12 +180,33 @@ Reglas que evitan los errores caros:
 
 Estado: decidido. PostgreSQL local en pgAdmin4. La base se llama `chinese_learn`; el esquema está en `db/schema.sql` y las instrucciones en `db/README.md`.
 
+## D12. Stack de la aplicación
+
+Decidido por el usuario el 2026-12-14: Angular en el frontend, Go en el backend y PostgreSQL local (el de D11) como base de datos.
+
+Consecuencias:
+
+- El planificador FSRS corre en el backend Go con go-fsrs v4 (D7). Angular no calcula intervalos: envía la calificación y la hora del repaso, y pinta lo que responde la API.
+- La API es JSON sobre HTTP; el backend es el único que habla con PostgreSQL.
+- El esquema y la semilla no cambian: el DDL de D11 ya sirve tal cual.
+
+Estado: cerrado (2026-12-14).
+
+## D13. Arquitectura de la aplicación
+
+- Backend Go: hexagonal (puertos y adaptadores). `domain` y `services` no dependen de HTTP, PostgreSQL ni go-fsrs; esas tecnologías entran por `adapters/` y se inyectan en `cmd/api/main.go`.
+- Frontend Angular: capas por feature con puertos para la API (`core/domain`, `core/ports`, `application`, `infrastructure`, `features`). Los componentes no llaman a `HttpClient` directo.
+
+El detalle, las reglas de dependencia y por qué se recomienda así están en `docs/arquitectura.md`.
+
+Estado: cerrado (2026-12-14). Confirmado por el usuario; la estructura ya existe en `backend/` y `frontend/`.
+
 ## Orden de construcción propuesto
 
-1. Verificar la lista HSK oficial y fijar D1. Sin esto no hay alcance.
-2. Cerrar D2, D5, D8 y D11: campos, idioma de glosas, definición de dominio y persistencia.
-3. Semilla de 300 palabras (hecha en `db/seed_hsk1.sql`); faltan audio TTS y glosas revisadas.
-4. Rebanada vertical: una dirección, FSRS, audio, progreso guardado. Una semana.
+1. Verificar la lista HSK oficial y fijar D1. Hecho.
+2. Cerrar D2, D5, D8, D11 y el stack (D12). Hecho.
+3. Semilla de 300 palabras (hecha en `db/seed_hsk1.sql`); faltan importar las glosas en inglés de CC-CEDICT y generar el audio TTS.
+4. Rebanada vertical: una dirección, FSRS, audio, progreso guardado, con backend Go y frontend Angular. Una semana.
 5. Piloto de cuatro semanas con registro completo.
 6. Después: segunda dirección, lecturas cortas con palabras resaltadas y componentes.
 

@@ -1,6 +1,6 @@
 # Licencia de los datos
 
-Alcance: los archivos de datos de este repositorio, en particular `db/seed_hsk1.sql` y los archivos de glosas que se añadan.
+Alcance: los archivos de datos de este repositorio, en particular `db/seed_hsk1.sql`, `db/seed_cards.sql` y `db/glosses_cc-cedict.sql`.
 
 Licencia: Creative Commons Atribución-CompartirIgual 4.0 Internacional (CC BY-SA 4.0).
 https://creativecommons.org/licenses/by-sa/4.0/
@@ -10,7 +10,7 @@ El código (esquema, scripts, aplicación) está bajo MIT; ver `LICENSE`.
 ## Fuentes
 
 - Lista de palabras: HSK 考试大纲 (noviembre 2025), tabla de vocabulario, nivel 1, páginas 77-84. Documento oficial del examen: se cita, no se redistribuye.
-- Glosas en inglés: CC-CEDICT (https://cc-cedict.org), CC BY-SA 4.0, cuando se importen. Se indicará si fueron modificadas.
+- Glosas en inglés (`db/glosses_cc-cedict.sql`, columna `word.gloss_en`): CC-CEDICT (https://cc-cedict.org), CC BY-SA 4.0, versión con fecha 2026-12-14T02:06:03Z (125589 entradas), descargada de mdbg.net el 2026-12-14. Modificaciones: se extrajo la definición en inglés de cada una de las 300 palabras del HSK 1 y se unieron las acepciones con «; »; el resto del diccionario no se incluye.
 
 ## Qué no cubre esta licencia
 

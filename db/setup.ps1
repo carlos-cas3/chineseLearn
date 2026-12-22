@@ -1,14 +1,22 @@
 #Requires -Version 5.1
 <#
-    Crea la base chinese_learn si falta, ejecuta schema.sql y seed_hsk1.sql,
-    y verifica que word tenga 300 filas.
+    Crea la base chinese_learn si falta y ejecuta los archivos SQL que elijas,
+    verificando el resultado. Por defecto ejecuta todo: schema.sql,
+    seed_hsk1.sql y seed_cards.sql (300 palabras y 300 tarjetas).
 
     Uso:
         powershell -ExecutionPolicy Bypass -File .\db\setup.ps1
+        powershell -ExecutionPolicy Bypass -File .\db\setup.ps1 -Choose
+        powershell -ExecutionPolicy Bypass -File .\db\setup.ps1 -Steps words,cards
+        powershell -ExecutionPolicy Bypass -File .\db\setup.ps1 -Steps cards
+
+    -Steps acepta una lista separada por comas: todo, schema, words, cards
+    (alias: esquema, palabras, tarjetas; seed_hsk1 y seed_cards).
+    -Choose muestra un menu numerado para elegir uno o varios archivos.
 
     El script pide la contrasena de postgres en la ventana de PowerShell.
-    Es seguro volver a ejecutarlo: omite el esquema si ya existe y la semilla
-    actualiza por (hanzi, pinyin_toned) en vez de duplicar.
+    Es seguro volver a ejecutarlo: omite el esquema si ya existe y las semillas
+    actualizan por clave unica en vez de duplicar.
 
     Opciones avanzadas: -UseEnvPassword usa PGPASSWORD en vez de preguntar;
     -SkipService no toca el servicio de Windows.
@@ -19,20 +27,91 @@ param(
     [string]$PgUser = "postgres",
     [string]$PgHost = "localhost",
     [int]$PgPort = 5432,
+    [string]$Steps = "",
+    [switch]$Choose,
     [switch]$UseEnvPassword,
     [switch]$SkipService
 )
 
 $ErrorActionPreference = "Stop"
 $scriptDir = $PSScriptRoot
-$schema = Join-Path $scriptDir "schema.sql"
-$seed = Join-Path $scriptDir "seed_hsk1.sql"
+$files = @{
+    schema = Join-Path $scriptDir "schema.sql"
+    words  = Join-Path $scriptDir "seed_hsk1.sql"
+    cards  = Join-Path $scriptDir "seed_cards.sql"
+}
+$stepOrder = @("schema", "words", "cards")
+$stepLabels = @{
+    schema = "esquema (schema.sql)"
+    words  = "palabras HSK 1 (seed_hsk1.sql)"
+    cards  = "tarjetas de reconocimiento (seed_cards.sql)"
+}
+$aliases = @{
+    "todo" = "todo"; "all" = "todo"; "todos" = "todo"
+    "schema" = "schema"; "esquema" = "schema"; "ddl" = "schema"
+    "words" = "words"; "palabras" = "words"; "seed" = "words"; "seed_hsk1" = "words"; "hsk1" = "words"
+    "cards" = "cards"; "tarjetas" = "cards"; "card" = "cards"; "seed_cards" = "cards"
+}
 
-foreach ($file in @($schema, $seed)) {
-    if (-not (Test-Path -LiteralPath $file)) {
-        throw "No existe el archivo: $file"
+function Resolve-Selection {
+    param([string]$Raw)
+    $selected = New-Object 'System.Collections.Generic.HashSet[string]'
+    $tokens = @($Raw -split '[,\s;]+' | Where-Object { $_ })
+    if ($tokens.Count -eq 0) {
+        return @($stepOrder)
+    }
+    foreach ($token in $tokens) {
+        $key = $token.Trim().ToLowerInvariant()
+        if (-not $aliases.ContainsKey($key)) {
+            throw "Paso desconocido: '$token'. Usa todo, schema, words o cards (o -Choose para elegir de una lista)."
+        }
+        if ($aliases[$key] -eq "todo") {
+            return @($stepOrder)
+        }
+        [void]$selected.Add($aliases[$key])
+    }
+    return @($stepOrder | Where-Object { $selected.Contains($_) })
+}
+
+function Read-SelectionFromMenu {
+    Write-Host ""
+    Write-Host "Que quieres ejecutar en la base ${DbName}?"
+    Write-Host "  1) Todo: esquema + palabras + tarjetas"
+    Write-Host "  2) Solo el esquema (schema.sql)"
+    Write-Host "  3) Solo las palabras HSK 1 (seed_hsk1.sql)"
+    Write-Host "  4) Solo las tarjetas de reconocimiento (seed_cards.sql)"
+    Write-Host "  Puedes elegir varias separadas por coma, por ejemplo: 3,4"
+    $answer = Read-Host "Seleccion [1]"
+    if ([string]::IsNullOrWhiteSpace($answer)) {
+        return @($stepOrder)
+    }
+    $menuMap = @{ "1" = "todo"; "2" = "schema"; "3" = "words"; "4" = "cards" }
+    $mapped = @()
+    foreach ($t in @($answer -split '[,\s]+' | Where-Object { $_ })) {
+        if (-not $menuMap.ContainsKey($t.Trim())) {
+            throw "Opcion invalida en el menu: '$t'. Usa 1, 2, 3 o 4."
+        }
+        $mapped += $menuMap[$t.Trim()]
+    }
+    return @(Resolve-Selection ($mapped -join ","))
+}
+
+# Elegir pasos antes de pedir la contrasena
+if ($Choose) {
+    $selected = @(Read-SelectionFromMenu)
+} else {
+    $selected = @(Resolve-Selection $Steps)
+}
+$doSchema = $selected -contains "schema"
+$doWords = $selected -contains "words"
+$doCards = $selected -contains "cards"
+
+foreach ($step in $selected) {
+    if (-not (Test-Path -LiteralPath $files[$step])) {
+        throw "No existe el archivo: $($files[$step])"
     }
 }
+Write-Host "Pasos elegidos: $(($selected | ForEach-Object { $stepLabels[$_] }) -join '; ')"
 
 # Localizar psql
 $psql = $null
@@ -83,6 +162,20 @@ if ($UseEnvPassword) {
 }
 $env:PGCLIENTENCODING = "UTF8"
 
+function Invoke-SqlFile {
+    param([string]$Path, [string]$Label)
+    Write-Host "Ejecutando $Label..."
+    & $psql -h $PgHost -p $PgPort -U $PgUser -d $DbName -q -v ON_ERROR_STOP=1 -f $Path
+    if ($LASTEXITCODE -ne 0) { throw "Fallo $Label." }
+}
+
+function Query-Scalar {
+    param([string]$Sql)
+    $out = & $psql -h $PgHost -p $PgPort -U $PgUser -d $DbName -tAc $Sql
+    if ($LASTEXITCODE -ne 0) { throw "Fallo la consulta: $Sql" }
+    return "$out".Trim()
+}
+
 try {
     Write-Host "Probando conexion con $PgHost`:$PgPort..."
     & $psql -h $PgHost -p $PgPort -U $PgUser -d postgres -tAc "select 1;" | Out-Null
@@ -103,31 +196,49 @@ try {
         Write-Host "Base $DbName ya existe."
     }
 
-    $hasWord = & $psql -h $PgHost -p $PgPort -U $PgUser -d $DbName -tAc "select to_regclass('public.word') is not null;"
-    if ($LASTEXITCODE -ne 0) { throw "No pude consultar el esquema." }
+    $hasWord = Query-Scalar "select to_regclass('public.word') is not null;"
+    $schemaExists = ($hasWord -eq "t")
 
-    if ("$hasWord".Trim() -ne "t") {
-        Write-Host "Ejecutando schema.sql..."
-        & $psql -h $PgHost -p $PgPort -U $PgUser -d $DbName -v ON_ERROR_STOP=1 -f $schema
-        if ($LASTEXITCODE -ne 0) { throw "Fallo schema.sql." }
-    } else {
-        Write-Host "El esquema ya existe; omito schema.sql."
+    if ($doSchema) {
+        if (-not $schemaExists) {
+            Invoke-SqlFile -Path $files.schema -Label "schema.sql"
+            $schemaExists = $true
+        } else {
+            Write-Host "El esquema ya existe; omito schema.sql."
+        }
     }
 
-    Write-Host "Ejecutando seed_hsk1.sql..."
-    & $psql -h $PgHost -p $PgPort -U $PgUser -d $DbName -v ON_ERROR_STOP=1 -f $seed
-    if ($LASTEXITCODE -ne 0) { throw "Fallo seed_hsk1.sql." }
+    if (($doWords -or $doCards) -and -not $schemaExists) {
+        throw "La base $DbName no tiene el esquema. Ejecuta primero -Steps schema (o -Steps todo)."
+    }
 
-    $count = & $psql -h $PgHost -p $PgPort -U $PgUser -d $DbName -tAc "select count(*) from word;"
-    $tables = & $psql -h $PgHost -p $PgPort -U $PgUser -d $DbName -tAc "select count(*) from information_schema.tables where table_schema = 'public';"
+    if ($doWords) {
+        Invoke-SqlFile -Path $files.words -Label "seed_hsk1.sql"
+    }
+
+    if ($doCards) {
+        $wordsBefore = Query-Scalar "select count(*) from word;"
+        if ($wordsBefore -eq "0") {
+            throw "La tabla word esta vacia. Ejecuta antes las palabras: -Steps words (o -Steps todo)."
+        }
+        Invoke-SqlFile -Path $files.cards -Label "seed_cards.sql"
+    }
+
+    $count = Query-Scalar "select count(*) from word;"
+    $cardCount = Query-Scalar "select count(*) from card;"
+    $tables = Query-Scalar "select count(*) from information_schema.tables where table_schema = 'public';"
 
     Write-Host ""
     Write-Host "Listo."
-    Write-Host "Palabras en word: $("$count".Trim())"
-    Write-Host "Tablas y vistas en public: $("$tables".Trim())"
+    Write-Host "Palabras en word: $count"
+    Write-Host "Tarjetas en card: $cardCount"
+    Write-Host "Tablas y vistas en public: $tables"
 
-    if ("$count".Trim() -ne "300") {
-        throw "Se esperaban 300 palabras y hay $("$count".Trim())."
+    if ($doWords -and $count -ne "300") {
+        throw "Se esperaban 300 palabras y hay $count."
+    }
+    if ($doCards -and $cardCount -ne $count) {
+        throw "Debe haber una tarjeta por palabra: hay $cardCount tarjetas para $count palabras."
     }
 } finally {
     if ($null -eq $oldPgPassword) {
