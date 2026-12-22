@@ -136,6 +136,7 @@ Si la clave tiene espacios, va entre comillas simples dentro de ese formato (`pa
 - `docs/decisiones-tecnicas.md` — trece decisiones con su estado; es el registro que manda sobre el código.
 - `docs/arquitectura.md` — estructura del backend y del frontend, con las reglas de dependencia.
 - `docs/pruebas.md` — niveles de prueba, matriz por decisión y comandos.
+- `docs/diagramas/base-de-datos.md` — diagramas entidad-relación del esquema (Mermaid, se dibuja en GitHub).
 - `docs/flujo-trabajo.md` — ramas, protección de `main`, entornos por etiqueta y qué corre la CI.
 - `docs/evidencia-y-busquedas.md` — qué sostiene la evidencia y qué no, con las búsquedas hechas.
 - `docs/plataformas-comparadas.md` — plataformas y librerías comparadas.
