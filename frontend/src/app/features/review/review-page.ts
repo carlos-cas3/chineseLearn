@@ -214,7 +214,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       min-height: 100vh;
       min-height: 100dvh;
       background:
-        radial-gradient(48rem 26rem at 50% -12%, #fdd3cc, transparent 70%),
+        radial-gradient(48rem 26rem at 50% -12%, #ffffff, transparent 70%),
         var(--bg);
       color: var(--ink);
     }
@@ -558,7 +558,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
         --card-gap: 1.4rem;
         --card-pad-top: 3.25rem;
         background:
-          radial-gradient(60rem 32rem at 50% -12%, #fdd3cc, transparent 70%),
+          radial-gradient(60rem 32rem at 50% -12%, #ffffff, transparent 70%),
           var(--bg);
       }
       .navbar__inner {
