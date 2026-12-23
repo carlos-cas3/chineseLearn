@@ -63,40 +63,49 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
   imports: [SessionDrawer],
   host: { '(document:keydown)': 'onKeydown($event)' },
   template: `
-    <main class="review">
-      <header class="navbar">
-        <div class="navbar__inner">
-          <div class="navbar__brand">chinese<span>Learn</span></div>
-          <nav class="navbar__modes" aria-label="Modos de estudio">
-            <span class="mode mode--active" aria-current="page">Repaso</span>
-            <button
-              type="button"
-              class="mode"
-              disabled
-              title="Producción: próximamente (fase 2)"
-              aria-label="Producción (próximamente)"
-            >
-              Producción<span class="mode__tag" aria-hidden="true">pronto</span>
-            </button>
-          </nav>
-          <div class="navbar__level">
-            <span class="navbar__level-label">Nivel</span>
-            <span class="navbar__level-value">HSK 1</span>
-          </div>
-        </div>
-      </header>
+    <a class="skip-link" href="#repaso">Saltar al repaso</a>
 
+    <header class="navbar">
+      <div class="navbar__inner">
+        <p class="navbar__brand">chinese<span>Learn</span></p>
+        <nav class="navbar__modes" aria-label="Modos de estudio">
+          <span class="mode mode--active" aria-current="page">Repaso</span>
+          <button
+            type="button"
+            class="mode"
+            disabled
+            title="Producción: próximamente (fase 2)"
+            aria-label="Producción (próximamente)"
+          >
+            Producción<span class="mode__tag" aria-hidden="true">pronto</span>
+          </button>
+        </nav>
+        <dl class="navbar__level">
+          <dt class="navbar__level-label">Nivel</dt>
+          <dd class="navbar__level-value">HSK 1</dd>
+        </dl>
+      </div>
+    </header>
+
+    <main class="review" id="repaso">
       <div class="review__body">
+        <h1 class="sr-only">Repaso de vocabulario HSK 1</h1>
+
         @if (session.errorMessage(); as message) {
           <p class="review__error" role="alert">{{ message }}</p>
         }
 
         @if (session.isLoading()) {
-          <p class="review__hint">Cargando tarjetas…</p>
+          <p class="review__hint" role="status">Cargando tarjetas…</p>
         } @else if (session.current(); as card) {
           <section class="session" aria-label="Sesión de repaso">
             <div class="stage">
-              <article class="card" [class.card--frontable]="!session.isRevealed()" (click)="reveal()">
+              <article
+                class="card"
+                [attr.aria-label]="'Tarjeta: ' + card.word.hanzi"
+                [class.card--frontable]="!session.isRevealed()"
+                (click)="reveal()"
+              >
                 <button
                   type="button"
                   class="card__front"
@@ -106,7 +115,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
                   [disabled]="session.isRevealed()"
                   (click)="reveal()"
                 >
-                  <span class="card__hanzi">{{ card.word.hanzi }}</span>
+                  <span class="card__hanzi" lang="zh-Hans">{{ card.word.hanzi }}</span>
                 </button>
 
                 <div class="card__body">
@@ -115,12 +124,12 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
                     [attr.aria-hidden]="session.isRevealed() ? null : 'true'"
                     [attr.inert]="session.isRevealed() ? null : ''"
                   >
-                    <section class="card__back" aria-live="polite">
-                      <p class="card__pinyin" data-testid="pinyin">{{ card.word.pinyinToned }}</p>
+                    <section class="card__back" aria-label="Respuesta" aria-live="polite">
+                      <p class="card__pinyin" data-testid="pinyin" lang="zh-Latn-pinyin">{{ card.word.pinyinToned }}</p>
                       @if (gloss(); as g) {
-                        <p class="card__gloss-main" data-testid="gloss">{{ g.main }}</p>
+                        <p class="card__gloss-main" data-testid="gloss" lang="en">{{ g.main }}</p>
                         @if (g.secondary.length) {
-                          <p class="card__gloss-alt" data-testid="gloss-alt">{{ g.secondary.join(' · ') }}</p>
+                          <p class="card__gloss-alt" data-testid="gloss-alt" lang="en">{{ g.secondary.join(' · ') }}</p>
                         }
                       }
                       @if (card.word.audioUrl; as audioUrl) {
@@ -135,7 +144,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
                       }
                     </section>
 
-                    <nav class="ratings" aria-label="Calificar la tarjeta">
+                    <div class="ratings" role="group" aria-label="Calificar la tarjeta">
                       @for (option of ratingOptions; track option.rating) {
                         <button
                           type="button"
@@ -148,7 +157,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
                           {{ option.label }}
                         </button>
                       }
-                    </nav>
+                    </div>
                   </div>
 
                   @if (!session.isRevealed()) {
@@ -167,11 +176,11 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
               </article>
 
               @if (gloss(); as g) {
-                <div class="dictionary-slot">
+                <aside class="dictionary-slot" aria-label="Diccionario">
                   @if (session.isRevealed()) {
                     <details class="dictionary" data-testid="dictionary">
                       <summary>Diccionario · todas las acepciones ({{ g.all.length }})</summary>
-                      <ol class="dictionary__senses">
+                      <ol class="dictionary__senses" lang="en">
                         @for (sense of g.all; track $index) {
                           <li>{{ sense }}</li>
                         }
@@ -181,15 +190,15 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
                       }
                     </details>
                   }
-                </div>
+                </aside>
               }
             </div>
           </section>
         } @else {
-          <div class="empty">
+          <section class="empty" aria-label="Sesión vacía">
             <p class="review__empty">No hay tarjetas para repasar ahora.</p>
             <button type="button" class="review__reload" (click)="reload()">Volver a cargar</button>
-          </div>
+          </section>
         }
       </div>
 
@@ -210,7 +219,8 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       --card-pad-top: 2.25rem;
       --front-h: calc(var(--hanzi-size) * 1.15 + 0.7rem);
       --hz-scale: 1.35;
-      display: block;
+      display: flex;
+      flex-direction: column;
       min-height: 100vh;
       min-height: 100dvh;
       background:
@@ -219,7 +229,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       color: var(--ink);
     }
     .review {
-      min-height: 100dvh;
+      flex: 1;
       display: flex;
       flex-direction: column;
     }
@@ -243,6 +253,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     }
     .navbar__brand {
       justify-self: start;
+      margin: 0;
       font-size: 1.02rem;
       font-weight: 700;
       letter-spacing: -0.015em;
@@ -293,6 +304,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
+      margin: 0;
       line-height: 1.05;
       white-space: nowrap;
     }
@@ -304,6 +316,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       color: rgb(255 255 255 / 80%);
     }
     .navbar__level-value {
+      margin: 0;
       font-size: 0.92rem;
       font-weight: 700;
     }
