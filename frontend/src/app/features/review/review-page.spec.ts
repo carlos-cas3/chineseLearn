@@ -99,8 +99,10 @@ describe('ReviewPage', () => {
     expect(navbar.contains(body)).toBe(false);
     expect(body.contains(el.querySelector('.session'))).toBe(true);
     expect(body.querySelector('article.card')).not.toBeNull();
-    expect(el.querySelector('.hint-touch')?.textContent).toContain('Toca el carácter');
-    expect(el.querySelector('.hint-click')?.textContent).toContain('Haz clic en el carácter');
+    const show = el.querySelector<HTMLButtonElement>('[data-testid="show-answer"]')!;
+    expect(show.textContent).toContain('Mostrar respuesta');
+    expect(show.querySelector('.card__key')?.textContent).toBe('Espacio');
+    expect(el.querySelector('.hint-touch')).toBeNull();
   });
 
   it('muestra la barra de navegación también sin tarjetas', async () => {
@@ -188,16 +190,30 @@ describe('ReviewPage', () => {
     expect(el.querySelector('[data-testid="drawer-dock-toggle"]')).not.toBeNull();
   });
 
-  it('muestra solo el carácter antes de revelar', async () => {
+  it('oculta el reverso antes de revelar pero lo reserva para no cambiar el tamaño', async () => {
     const api = new FakeReviewApi();
     api.queue = [makeCard(1, '爱')];
     const { el } = await setup(api);
 
+    const card = el.querySelector('article.card')!;
     expect(el.textContent).toContain('爱');
-    expect(el.textContent).not.toContain('ài');
-    expect(el.textContent).not.toContain('to love');
-    expect(el.querySelectorAll('[data-rating]')).toHaveLength(0);
-    expect(el.textContent).toContain('Toca el carácter');
+    expect(card.querySelector('.card__hanzi')?.textContent).toBe('爱');
+    expect(el.textContent).not.toContain('Toca el carácter');
+    expect(el.textContent).not.toContain('Haz clic');
+
+    const reveal = card.querySelector('.card__reveal')!;
+    expect(reveal.getAttribute('aria-hidden')).toBe('true');
+    expect(reveal.hasAttribute('inert')).toBe(true);
+    expect(reveal.querySelector('[data-testid="pinyin"]')?.textContent).toBe('ài');
+    expect(reveal.querySelector('[data-testid="gloss"]')?.textContent).toBe('to love');
+    expect(reveal.querySelectorAll('[data-rating]')).toHaveLength(4);
+
+    const show = card.querySelector('[data-testid="show-answer"]')!;
+    expect(show.closest('.card__reveal')).toBeNull();
+    expect(card.querySelector('.card__body > .card__show')).toBe(show);
+    expect(card.querySelector('.card__body > .card__reveal')).toBe(reveal);
+    expect(el.querySelector('[data-testid="dictionary"]')).toBeNull();
+    expect(el.querySelector('.dictionary-slot')).not.toBeNull();
   });
 
   it('al tocar el frente revela pinyin, glosa y los cuatro botones', async () => {
@@ -210,8 +226,49 @@ describe('ReviewPage', () => {
 
     expect(el.querySelector('[data-testid="pinyin"]')?.textContent).toContain('ài');
     expect(el.querySelector('[data-testid="gloss"]')?.textContent).toContain('to love');
+    const reveal = el.querySelector('.card__reveal')!;
+    expect(reveal.hasAttribute('aria-hidden')).toBe(false);
+    expect(reveal.hasAttribute('inert')).toBe(false);
+    expect(el.querySelector('[data-testid="show-answer"]')).toBeNull();
     const buttons = Array.from(el.querySelectorAll<HTMLButtonElement>('[data-rating]'));
     expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Otra vez', 'Difícil', 'Bien', 'Fácil']);
+  });
+
+  it('usa una escala menor cuando el hanzi tiene tres caracteres', async () => {
+    const api = new FakeReviewApi();
+    api.queue = [makeCard(1, '没关系')];
+    const { el } = await setup(api);
+
+    const front = el.querySelector('.card__front')!;
+    expect(front.classList.contains('card__front--wide')).toBe(true);
+    expect(front.querySelector('.card__hanzi')?.textContent).toBe('没关系');
+  });
+
+  it('revela con el botón Mostrar respuesta y con Espacio; califica con 1–4 y flechas', async () => {
+    const api = new FakeReviewApi();
+    api.queue = [makeCard(1, '爱'), makeCard(2, '八', { pinyinToned: 'bā', glossEn: 'eight' })];
+    const { fixture, el } = await setup(api);
+
+    el.querySelector<HTMLButtonElement>('[data-testid="show-answer"]')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="pinyin"]')?.textContent).toContain('ài');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(document.activeElement).toBe(el.querySelector('[data-rating="1"]'));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(document.activeElement).toBe(el.querySelector('[data-rating="2"]'));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    expect(document.activeElement).toBe(el.querySelector('[data-rating="1"]'));
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: '3', bubbles: true }));
+    await settle(fixture);
+    expect(api.submitted).toHaveLength(1);
+    expect(api.submitted[0].rating).toBe(3);
+    expect(el.querySelector('.card__hanzi')?.textContent).toBe('八');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="pinyin"]')?.textContent).toBe('bā');
   });
 
   it('calificar envía el repaso y pasa a la siguiente tarjeta', async () => {
@@ -227,9 +284,11 @@ describe('ReviewPage', () => {
     expect(api.submitted).toHaveLength(1);
     expect(api.submitted[0].cardId).toBe(1);
     expect(api.submitted[0].rating).toBe(3);
-    expect(el.textContent).toContain('八');
-    expect(el.querySelector('[data-testid="pinyin"]')).toBeNull();
+    expect(el.querySelector('.card__hanzi')?.textContent).toBe('八');
+    expect(el.querySelector('.card__reveal')?.getAttribute('aria-hidden')).toBe('true');
+    expect(el.querySelector('.card__reveal')?.hasAttribute('inert')).toBe(true);
     expect(el.querySelector('[data-testid="dictionary"]')).toBeNull();
+    expect(el.querySelector('.dictionary-slot')).not.toBeNull();
     expect(el.querySelector('.drawer__handle')?.getAttribute('aria-label')).toContain('Quedan 1');
     expect(el.querySelector('.drawer__handle')?.getAttribute('aria-label')).toContain('100%');
     expect(el.querySelector('.drawer__dock-count')?.textContent?.trim()).toBe('Quedan 1');

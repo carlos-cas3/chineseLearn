@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject } from '@angular/core';
 import { Rating } from '../../core/domain/models';
 import { ReviewSession } from '../../application/review-session';
 import { SessionDrawer } from './session-drawer';
@@ -61,6 +61,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
   selector: 'app-review-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SessionDrawer],
+  host: { '(document:keydown)': 'onKeydown($event)' },
   template: `
     <main class="review">
       <header class="navbar">
@@ -100,6 +101,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
                   type="button"
                   class="card__front"
                   data-testid="front"
+                  [class.card__front--wide]="card.word.hanzi.length > 2"
                   [attr.aria-label]="session.isRevealed() ? null : 'Mostrar respuesta'"
                   [disabled]="session.isRevealed()"
                   (click)="reveal()"
@@ -107,62 +109,79 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
                   <span class="card__hanzi">{{ card.word.hanzi }}</span>
                 </button>
 
-                @if (session.isRevealed()) {
-                  <section class="card__back" aria-live="polite">
-                    <p class="card__pinyin" data-testid="pinyin">{{ card.word.pinyinToned }}</p>
-                    @if (gloss(); as g) {
-                      <p class="card__gloss-main" data-testid="gloss">{{ g.main }}</p>
-                      @if (g.secondary.length) {
-                        <p class="card__gloss-alt" data-testid="gloss-alt">{{ g.secondary.join(' · ') }}</p>
+                <div class="card__body">
+                  <div
+                    class="card__reveal"
+                    [attr.aria-hidden]="session.isRevealed() ? null : 'true'"
+                    [attr.inert]="session.isRevealed() ? null : ''"
+                  >
+                    <section class="card__back" aria-live="polite">
+                      <p class="card__pinyin" data-testid="pinyin">{{ card.word.pinyinToned }}</p>
+                      @if (gloss(); as g) {
+                        <p class="card__gloss-main" data-testid="gloss">{{ g.main }}</p>
+                        @if (g.secondary.length) {
+                          <p class="card__gloss-alt" data-testid="gloss-alt">{{ g.secondary.join(' · ') }}</p>
+                        }
                       }
-                    }
-                    @if (card.word.audioUrl; as audioUrl) {
-                      <button
-                        type="button"
-                        class="card__audio"
-                        data-testid="audio"
-                        (click)="playAudio(audioUrl)"
-                      >
-                        Escuchar
-                      </button>
-                    }
-                  </section>
+                      @if (card.word.audioUrl; as audioUrl) {
+                        <button
+                          type="button"
+                          class="card__audio"
+                          data-testid="audio"
+                          (click)="playAudio(audioUrl)"
+                        >
+                          Escuchar
+                        </button>
+                      }
+                    </section>
 
-                  <nav class="ratings" aria-label="Calificar la tarjeta">
-                    @for (option of ratingOptions; track option.rating) {
-                      <button
-                        type="button"
-                        class="ratings__btn"
-                        [attr.data-rating]="option.rating"
-                        [disabled]="session.isSubmitting()"
-                        (click)="rate(option.rating)"
-                      >
-                        {{ option.label }}
-                      </button>
-                    }
-                  </nav>
-                } @else {
-                  <p class="review__hint">
-                    <span class="hint-touch">Toca el carácter para ver la respuesta</span>
-                    <span class="hint-click">Haz clic en el carácter para ver la respuesta</span>
-                  </p>
-                }
+                    <nav class="ratings" aria-label="Calificar la tarjeta">
+                      @for (option of ratingOptions; track option.rating) {
+                        <button
+                          type="button"
+                          class="ratings__btn"
+                          [attr.data-rating]="option.rating"
+                          [attr.aria-keyshortcuts]="option.rating"
+                          [disabled]="session.isSubmitting()"
+                          (click)="rate(option.rating)"
+                        >
+                          {{ option.label }}
+                        </button>
+                      }
+                    </nav>
+                  </div>
+
+                  @if (!session.isRevealed()) {
+                    <button
+                      type="button"
+                      class="review__reload card__show"
+                      data-testid="show-answer"
+                      aria-keyshortcuts="Space"
+                      (click)="reveal()"
+                    >
+                      Mostrar respuesta
+                      <kbd class="card__key" aria-hidden="true">Espacio</kbd>
+                    </button>
+                  }
+                </div>
               </article>
 
-              @if (session.isRevealed()) {
-                @if (gloss(); as g) {
-                  <details class="dictionary" data-testid="dictionary">
-                    <summary>Diccionario · todas las acepciones ({{ g.all.length }})</summary>
-                    <ol class="dictionary__senses">
-                      @for (sense of g.all; track $index) {
-                        <li>{{ sense }}</li>
+              @if (gloss(); as g) {
+                <div class="dictionary-slot">
+                  @if (session.isRevealed()) {
+                    <details class="dictionary" data-testid="dictionary">
+                      <summary>Diccionario · todas las acepciones ({{ g.all.length }})</summary>
+                      <ol class="dictionary__senses">
+                        @for (sense of g.all; track $index) {
+                          <li>{{ sense }}</li>
+                        }
+                      </ol>
+                      @if (g.classifiers.length) {
+                        <p class="dictionary__classifier">Clasificador: {{ g.classifiers.join(' · ') }}</p>
                       }
-                    </ol>
-                    @if (g.classifiers.length) {
-                      <p class="dictionary__classifier">Clasificador: {{ g.classifiers.join(' · ') }}</p>
-                    }
-                  </details>
-                }
+                    </details>
+                  }
+                </div>
               }
             </div>
           </section>
@@ -185,6 +204,12 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
   `,
   styles: `
     :host {
+      --hanzi-size: clamp(4.25rem, 20vw, 6.25rem);
+      --card-min: calc(var(--hanzi-size) * 1.15 + 20.9rem);
+      --card-gap: 1.15rem;
+      --card-pad-top: 2.25rem;
+      --front-h: calc(var(--hanzi-size) * 1.15 + 0.7rem);
+      --hz-scale: 1.35;
       display: block;
       min-height: 100vh;
       min-height: 100dvh;
@@ -318,26 +343,55 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       box-shadow: var(--shadow);
     }
     .card {
-      gap: 1.15rem;
-      padding: 2.25rem 1.5rem 1.5rem;
+      position: relative;
+      gap: var(--card-gap);
+      min-height: var(--card-min);
+      padding: calc(var(--card-pad-top) + var(--front-h) + var(--card-gap)) 1.5rem 1.5rem;
     }
     .card--frontable {
       cursor: pointer;
     }
-    .card__front {
-      padding: 0.35rem 1rem;
-      border-radius: 1rem;
-      transition: transform 120ms ease-out;
+    .card--frontable .card__front {
+      top: 50%;
+      transform: translate(-50%, -50%) scale(var(--hz-scale));
     }
-    .card__front:active:not(:disabled) {
-      transform: scale(0.96);
+    .card__front--wide {
+      --hz-scale: 1.2;
+    }
+    .card:not(.card--frontable) .card__front {
+      animation: place 360ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card__body {
+      display: grid;
+      width: 100%;
+    }
+    .card__body > * {
+      grid-area: 1 / 1;
+    }
+    .card__reveal {
+      display: flex;
+      flex-direction: column;
+      gap: var(--card-gap);
+      width: 100%;
+    }
+    .card__reveal[aria-hidden='true'] {
+      visibility: hidden;
+    }
+    .card__reveal:not([aria-hidden]) .card__back {
+      animation: reveal 200ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+    }
+    .card__reveal:not([aria-hidden]) .ratings {
+      animation: reveal 220ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
+    }
+    .dictionary-slot {
+      min-height: 1.125rem;
     }
     .card__front:disabled {
       color: var(--ink-3);
     }
     .card__hanzi {
       font-family: 'Noto Serif SC', 'Noto Serif CJK SC', 'Songti SC', 'STSong', 'SimSun', serif;
-      font-size: clamp(4.25rem, 20vw, 6.25rem);
+      font-size: var(--hanzi-size);
       line-height: 1.15;
     }
     .card__back {
@@ -346,7 +400,6 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       align-items: center;
       gap: 0.45rem;
       width: 100%;
-      animation: reveal 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .card__pinyin {
       margin: 0;
@@ -415,7 +468,6 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       grid-template-columns: repeat(2, 1fr);
       gap: 0.55rem;
       width: 100%;
-      animation: reveal 220ms cubic-bezier(0.22, 1, 0.36, 1) 50ms both;
     }
     .ratings__btn {
       padding: 0.7rem 0.5rem;
@@ -468,9 +520,6 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     .review__hint {
       font-size: 0.9rem;
     }
-    .hint-click {
-      display: none;
-    }
     .empty {
       gap: 1rem;
       padding: 2rem 1.5rem;
@@ -493,6 +542,10 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     }
     @media (min-width: 48rem) {
       :host {
+        --hanzi-size: clamp(5.5rem, 9vw, 8rem);
+        --card-min: calc(var(--hanzi-size) * 1.15 + 21.25rem);
+        --card-gap: 1.4rem;
+        --card-pad-top: 3.25rem;
         background:
           radial-gradient(60rem 32rem at 50% -12%, #fffaf1, transparent 70%),
           radial-gradient(36rem 28rem at 50% 110%, rgb(240 228 211 / 55%), transparent 70%),
@@ -531,13 +584,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
         gap: 1.15rem;
       }
       .card {
-        min-height: 24rem;
-        justify-content: center;
-        gap: 1.4rem;
-        padding: 3.25rem 2.5rem 2.5rem;
-      }
-      .card__hanzi {
-        font-size: clamp(5.5rem, 9vw, 8rem);
+        padding: calc(var(--card-pad-top) + var(--front-h) + var(--card-gap)) 2.5rem 2.5rem;
       }
       .card__pinyin {
         font-size: 1.85rem;
@@ -573,12 +620,6 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       }
       .empty {
         padding: 3rem 2.5rem;
-      }
-      .hint-touch {
-        display: none;
-      }
-      .hint-click {
-        display: inline;
       }
     }
     @media (max-width: 30rem) {
@@ -663,6 +704,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
   `,
 })
 export class ReviewPage implements OnInit {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly session = inject(ReviewSession);
   protected readonly gloss = computed(() => splitGloss(this.session.current()?.word.glossEn));
   protected readonly position = computed(() => {
@@ -685,6 +727,58 @@ export class ReviewPage implements OnInit {
 
   protected reveal(): void {
     this.session.reveal();
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+    const host = this.host.nativeElement;
+    if (host.querySelector('.drawer') || !this.session.current() || this.session.isLoading()) {
+      return;
+    }
+    const target = event.target instanceof Element ? event.target : null;
+    const interactive = target?.closest('button, a, input, select, textarea, summary') ?? null;
+    const key = event.key;
+    if (!this.session.isRevealed()) {
+      if ((key === ' ' || key === 'Enter') && !interactive) {
+        event.preventDefault();
+        this.reveal();
+      }
+      return;
+    }
+    if (this.session.isSubmitting()) {
+      return;
+    }
+    if (key >= '1' && key <= '4') {
+      event.preventDefault();
+      this.rate(Number(key) as Rating);
+      return;
+    }
+    if (key === 'ArrowLeft' || key === 'ArrowRight') {
+      if (interactive && !target?.closest('.ratings')) {
+        return;
+      }
+      event.preventDefault();
+      this.moveRatingFocus(key === 'ArrowRight' ? 1 : -1);
+    }
+  }
+
+  private moveRatingFocus(step: 1 | -1): void {
+    const buttons = Array.from(
+      this.host.nativeElement.querySelectorAll<HTMLButtonElement>('.ratings__btn:not(:disabled)'),
+    );
+    if (!buttons.length) {
+      return;
+    }
+    const active = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const next =
+      active === -1
+        ? step > 0
+          ? 0
+          : buttons.length - 1
+        : (active + step + buttons.length) % buttons.length;
+    buttons[next].focus();
   }
 
   protected rate(rating: Rating): void {
