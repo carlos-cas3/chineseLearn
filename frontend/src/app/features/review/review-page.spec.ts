@@ -126,6 +126,7 @@ describe('ReviewPage', () => {
     expect(handle.getAttribute('aria-controls')).toBe('session-drawer');
     expect(handle.getAttribute('aria-haspopup')).toBe('dialog');
     expect(handle.getAttribute('aria-label')).toContain('Quedan 2');
+    expect(handle.querySelector('.drawer__handle-percent')?.textContent).toBe('50%');
     expect(handle.querySelector('.drawer__handle-label')?.textContent).toBe('Progreso');
     expect(handle.querySelector<HTMLElement>('.drawer__gauge span')?.style.height).toBe('50%');
     expect(el.querySelector('.drawer')).toBeNull();
@@ -146,6 +147,8 @@ describe('ReviewPage', () => {
     expect(drawer.querySelector('.ring__value')?.textContent?.trim()).toBe('50%');
     expect(drawer.querySelector('.drawer__count strong')?.textContent).toBe('2');
     expect(drawer.querySelector('.drawer__position')?.textContent?.trim()).toBe('Tarjeta 1 de 2');
+    expect(drawer.querySelector('[data-testid="bar-percent"]')?.textContent).toBe('50%');
+    expect(drawer.querySelector('.drawer__bar-row .bar span')).not.toBeNull();
     expect(Array.from(drawer.querySelectorAll('.drawer__facts dd')).map((d) => d.textContent?.trim())).toEqual([
       '2',
       '0',
@@ -262,6 +265,7 @@ describe('ReviewPage', () => {
     expect(ring.getAttribute('aria-valuenow')).toBe('2');
     expect(el.querySelector<HTMLElement>('.drawer .bar span')!.style.transform).toBe('scaleX(1)');
     expect(el.querySelector('.drawer .ring__value')?.textContent?.trim()).toBe('100%');
+    expect(el.querySelector('[data-testid="bar-percent"]')?.textContent).toBe('100%');
     expect(Array.from(el.querySelectorAll('.drawer__facts dd')).map((d) => d.textContent?.trim())).toEqual([
       '2',
       '1',

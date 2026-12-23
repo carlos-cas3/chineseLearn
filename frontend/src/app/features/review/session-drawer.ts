@@ -72,8 +72,11 @@ const RING_LENGTH = 100.53;
             </div>
           </div>
 
-          <div class="bar" aria-hidden="true">
-            <span [style.transform]="'scaleX(' + progress() + ')'"></span>
+          <div class="drawer__bar-row">
+            <div class="bar" aria-hidden="true">
+              <span [style.transform]="'scaleX(' + progress() + ')'"></span>
+            </div>
+            <span class="drawer__bar-percent" data-testid="bar-percent">{{ percent() }}%</span>
           </div>
 
           <dl class="drawer__facts">
@@ -113,6 +116,7 @@ const RING_LENGTH = 100.53;
           <span class="drawer__gauge" aria-hidden="true">
             <span [style.height]="percent() + '%'"></span>
           </span>
+          <span class="drawer__handle-percent" aria-hidden="true">{{ percent() }}%</span>
           <span class="drawer__handle-label" aria-hidden="true">Progreso</span>
           <span class="drawer__chevron" aria-hidden="true">‹</span>
         </button>
@@ -162,6 +166,12 @@ const RING_LENGTH = 100.53;
       border-radius: 99rem;
       background: var(--accent);
       transition: height 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer__handle-percent {
+      font-size: 0.58rem;
+      font-weight: 650;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
     }
     .drawer__handle-label {
       writing-mode: vertical-rl;
@@ -320,7 +330,13 @@ const RING_LENGTH = 100.53;
       color: var(--ink-2);
       font-variant-numeric: tabular-nums;
     }
+    .drawer__bar-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
     .bar {
+      flex: 1;
       height: 0.4rem;
       border-radius: 99rem;
       background: #e6dac6;
@@ -332,6 +348,14 @@ const RING_LENGTH = 100.53;
       background: var(--accent);
       transform-origin: left center;
       transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer__bar-percent {
+      min-width: 2.4rem;
+      text-align: right;
+      font-size: 0.82rem;
+      font-weight: 650;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
     }
     .drawer__facts {
       display: grid;
