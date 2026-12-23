@@ -142,6 +142,7 @@ Si la clave tiene espacios, va entre comillas simples dentro de ese formato (`pa
 - `docs/diagramas/base-de-datos.mdj` — primer boceto de la base de datos en StarUML, con tres pestañas (Conceptual, E-R y Lógico); vistas previas en `docs/diagramas/` (`conceptual.png`, `er.png`, `logico.png`).
 - `research/s2_abstracts.json` — metadatos de las fuentes (título, año, citas, resumen), por DOI.
 - `docs/preguntas-base-de-datos.md` — preguntas frecuentes sobre el esquema, el flujo de repaso y FSRS.
+- `docs/plan-curacion-glosas.md` — plan (no implementado) para curar la glosa principal de cada palabra.
 
 ## Orden de construcción
 
