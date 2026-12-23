@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
 import { Rating } from '../../core/domain/models';
 import { ReviewSession } from '../../application/review-session';
+import { SessionDrawer } from './session-drawer';
 
 interface RatingOption {
   readonly rating: Rating;
@@ -59,6 +60,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
 @Component({
   selector: 'app-review-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [SessionDrawer],
   template: `
     <main class="review">
       <header class="navbar">
@@ -92,21 +94,6 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
           <p class="review__hint">Cargando tarjetas…</p>
         } @else if (session.current(); as card) {
           <section class="session" aria-label="Sesión de repaso">
-            <div class="session__top">
-              <div
-                class="progress"
-                role="progressbar"
-                aria-label="Progreso de la sesión"
-                aria-valuemin="0"
-                [attr.aria-valuemax]="session.total()"
-                [attr.aria-valuenow]="position()"
-                [attr.aria-valuetext]="position() + ' de ' + session.total()"
-              >
-                <span [style.transform]="'scaleX(' + progress() + ')'"></span>
-              </div>
-              <p class="session__count">Quedan {{ session.remaining() }}</p>
-            </div>
-
             <div class="stage">
               <article class="card" [class.card--frontable]="!session.isRevealed()" (click)="reveal()">
                 <button
@@ -186,6 +173,14 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
           </div>
         }
       </div>
+
+      @if (session.current()) {
+        <app-session-drawer
+          [position]="position()"
+          [total]="session.total()"
+          [remaining]="session.remaining()"
+        />
+      }
     </main>
   `,
   styles: `
@@ -293,7 +288,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       width: 100%;
       max-width: 34rem;
       margin: 0 auto;
-      padding: 1.25rem 1.25rem calc(2rem + env(safe-area-inset-bottom));
+      padding: 1.25rem 1.25rem calc(5.25rem + env(safe-area-inset-bottom));
     }
     .session {
       display: flex;
@@ -303,33 +298,6 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     }
     .session .stage {
       margin-block: 0;
-    }
-    .session__top {
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-    }
-    .session__count {
-      margin: 0;
-      font-size: 0.86rem;
-      font-weight: 500;
-      color: var(--ink-2);
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-    .progress {
-      flex: 1;
-      height: 0.4rem;
-      border-radius: 99rem;
-      background: #d6c7ad;
-      overflow: hidden;
-    }
-    .progress span {
-      display: block;
-      height: 100%;
-      background: var(--accent);
-      transform-origin: left center;
-      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .review__error {
       margin: 0;
@@ -562,15 +530,6 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       .session {
         gap: 1.15rem;
       }
-      .session__top {
-        gap: 1rem;
-      }
-      .session__count {
-        font-size: 0.96rem;
-      }
-      .progress {
-        height: 0.5rem;
-      }
       .card {
         min-height: 24rem;
         justify-content: center;
@@ -709,10 +668,6 @@ export class ReviewPage implements OnInit {
   protected readonly position = computed(() => {
     const total = this.session.total();
     return Math.min(total - this.session.remaining() + 1, total);
-  });
-  protected readonly progress = computed(() => {
-    const total = this.session.total();
-    return total === 0 ? 0 : this.position() / total;
   });
 
   protected readonly ratingOptions: readonly RatingOption[] = [
