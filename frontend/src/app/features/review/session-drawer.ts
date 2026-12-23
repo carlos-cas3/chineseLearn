@@ -23,6 +23,7 @@ const RING_LENGTH = 100.53;
           aria-modal="true"
           aria-labelledby="session-drawer-title"
         >
+          <span class="drawer__grabber" aria-hidden="true"></span>
           <header class="drawer__head">
             <div>
               <p class="drawer__eyebrow">Sesión</p>
@@ -120,6 +121,25 @@ const RING_LENGTH = 100.53;
           <span class="drawer__handle-label" aria-hidden="true">Progreso</span>
           <span class="drawer__chevron" aria-hidden="true">‹</span>
         </button>
+
+        <button
+          type="button"
+          class="drawer__dock"
+          data-testid="drawer-dock-toggle"
+          aria-controls="session-drawer"
+          aria-haspopup="dialog"
+          [attr.aria-expanded]="open()"
+          [attr.aria-label]="'Abrir progreso: ' + percent() + '%, Quedan ' + remaining()"
+          title="Abrir progreso de la sesión"
+          (click)="openDrawer()"
+        >
+          <span class="drawer__dock-pct" aria-hidden="true">{{ percent() }}%</span>
+          <span class="drawer__dock-track" aria-hidden="true">
+            <span [style.transform]="'scaleX(' + progress() + ')'"></span>
+          </span>
+          <span class="drawer__dock-count" aria-hidden="true">Quedan {{ remaining() }}</span>
+          <span class="drawer__dock-chevron" aria-hidden="true">⌃</span>
+        </button>
       }
     </div>
   `,
@@ -186,6 +206,12 @@ const RING_LENGTH = 100.53;
       font-size: 0.95rem;
       line-height: 1;
       color: var(--ink-3);
+    }
+    .drawer__dock {
+      display: none;
+    }
+    .drawer__grabber {
+      display: none;
     }
     .drawer__scrim {
       position: fixed;
@@ -418,6 +444,100 @@ const RING_LENGTH = 100.53;
         top: 5.75rem;
       }
     }
+    @media (max-width: 47.99rem) {
+      .drawer__handle {
+        display: none;
+      }
+      .drawer__dock {
+        position: fixed;
+        left: 1rem;
+        right: 1rem;
+        bottom: calc(0.75rem + env(safe-area-inset-bottom));
+        z-index: 15;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.65rem 0.85rem;
+        border: 1px solid var(--line-2);
+        border-radius: 1rem;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        color: var(--ink);
+        text-align: left;
+      }
+      .drawer__dock-pct {
+        min-width: 2rem;
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+      }
+      .drawer__dock-track {
+        flex: 1;
+        height: 0.34rem;
+        border-radius: 99rem;
+        background: #e6dac6;
+        overflow: hidden;
+      }
+      .drawer__dock-track span {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+        transform-origin: left center;
+        transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .drawer__dock-count {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--ink-2);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .drawer__dock-chevron {
+        font-size: 0.9rem;
+        line-height: 1;
+        color: var(--ink-3);
+      }
+      .drawer__grabber {
+        display: block;
+        flex: none;
+        width: 2.4rem;
+        height: 0.26rem;
+        margin: -0.25rem auto -0.15rem;
+        border-radius: 99rem;
+        background: var(--line-2);
+      }
+      .drawer {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        max-height: min(78vh, 34rem);
+        gap: 0.9rem;
+        padding: 1rem 1.1rem calc(1rem + env(safe-area-inset-bottom));
+        border-left: 0;
+        border-top: 1px solid var(--line-2);
+        border-radius: 1.35rem 1.35rem 0 0;
+        box-shadow: 0 -22px 48px -28px rgb(60 45 25 / 55%);
+        animation-name: sheet-in;
+      }
+      @keyframes sheet-in {
+        from {
+          transform: translateY(100%);
+        }
+        to {
+          transform: none;
+        }
+      }
+      .drawer__facts {
+        display: none;
+      }
+      .drawer__foot {
+        margin-top: 0;
+        padding-top: 0.85rem;
+      }
+    }
     @media (prefers-reduced-motion: reduce) {
       .drawer,
       .drawer__scrim {
@@ -426,7 +546,8 @@ const RING_LENGTH = 100.53;
       .drawer__gauge span,
       .drawer__handle,
       .ring__fill,
-      .bar span {
+      .bar span,
+      .drawer__dock-track span {
         transition: none;
       }
     }
