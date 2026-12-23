@@ -140,6 +140,7 @@ Si la clave tiene espacios, va entre comillas simples dentro de ese formato (`pa
 - `docs/evidencia-y-busquedas.md` — qué sostiene la evidencia y qué no, con las búsquedas hechas.
 - `docs/plataformas-comparadas.md` — plataformas y librerías comparadas.
 - `research/s2_abstracts.json` — metadatos de las fuentes (título, año, citas, resumen), por DOI.
+- `docs/preguntas-base-de-datos.md` — preguntas frecuentes sobre el esquema, el flujo de repaso y FSRS.
 
 ## Orden de construcción
 
