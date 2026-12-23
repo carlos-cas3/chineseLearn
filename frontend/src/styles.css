@@ -1,5 +1,85 @@
+:root {
+  color-scheme: light;
+  --bg: #f4efe5;
+  --surface: #fffdf8;
+  --surface-2: #f8f2e4;
+  --bg-accent: #f0e4d3;
+  --ink: #23201b;
+  --ink-2: #6d6357;
+  --ink-3: #7c7161;
+  --line: #e4dbc9;
+  --line-2: #d6c8b0;
+  --accent: #8f552c;
+  --radius: 0.85rem;
+  --shadow: 0 1px 2px rgb(60 45 25 / 6%), 0 18px 40px -24px rgb(60 45 25 / 35%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin-block: auto;
+}
+
 html,
 body {
   margin: 0;
   padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card__back,
+  .ratings,
+  .dictionary {
+    animation: none;
+  }
+  .card__front,
+  .progress span,
+  .ratings__btn {
+    transition: none;
+  }
 }

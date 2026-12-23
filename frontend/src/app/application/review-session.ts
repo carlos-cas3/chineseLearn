@@ -26,6 +26,7 @@ export class ReviewSession {
   readonly isSubmitting = this.submitting.asReadonly();
   readonly errorMessage = this.error.asReadonly();
   readonly remaining = computed(() => Math.max(this.queue().length - this.index(), 0));
+  readonly total = computed(() => this.queue().length);
 
   async load(): Promise<void> {
     this.loading.set(true);
