@@ -60,6 +60,52 @@ summary:focus-visible {
   outline-offset: 3px;
 }
 
+.card__front {
+  position: absolute;
+  top: var(--card-pad-top);
+  left: 50%;
+  padding: 0.35rem 1rem;
+  border-radius: 1rem;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.card__show {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.card__body > .card__show {
+  align-self: end;
+  justify-self: center;
+}
+
+.card__key {
+  display: none;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--line-2);
+  border-radius: 0.35rem;
+  background: var(--surface);
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+@media (min-width: 48rem) {
+  .card__key {
+    display: inline-block;
+  }
+}
+
+@keyframes place {
+  from {
+    top: 50%;
+    transform: translate(-50%, -50%) scale(var(--hz-scale));
+  }
+}
+
 @keyframes reveal {
   from {
     opacity: 0;
@@ -80,5 +126,8 @@ summary:focus-visible {
   .card__front,
   .ratings__btn {
     transition: none;
+  }
+  .card:not(.card--frontable) .card__front {
+    animation: none !important;
   }
 }
