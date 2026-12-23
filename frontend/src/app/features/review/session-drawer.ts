@@ -177,7 +177,7 @@ const RING_LENGTH = 100.53;
       width: 0.28rem;
       height: 2.4rem;
       border-radius: 99rem;
-      background: #e6dac6;
+      background: var(--track);
       overflow: hidden;
     }
     .drawer__gauge span {
@@ -217,7 +217,7 @@ const RING_LENGTH = 100.53;
       position: fixed;
       inset: 0;
       z-index: 25;
-      background: rgb(35 32 27 / 32%);
+      background: rgb(35 16 26 / 32%);
       animation: scrim-in 160ms ease-out both;
     }
     .drawer {
@@ -233,7 +233,7 @@ const RING_LENGTH = 100.53;
       padding: calc(1.3rem + env(safe-area-inset-top)) 1.25rem calc(1.35rem + env(safe-area-inset-bottom)) 1.4rem;
       border-left: 1px solid var(--line-2);
       background: var(--surface);
-      box-shadow: -22px 0 48px -28px rgb(60 45 25 / 55%);
+      box-shadow: -22px 0 48px -28px rgb(45 20 30 / 55%);
       overflow-y: auto;
       animation: drawer-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
@@ -311,7 +311,7 @@ const RING_LENGTH = 100.53;
       stroke-width: 3.2;
     }
     .ring__track {
-      stroke: #e6dac6;
+      stroke: var(--track);
     }
     .ring__fill {
       stroke: var(--accent);
@@ -365,7 +365,7 @@ const RING_LENGTH = 100.53;
       flex: 1;
       height: 0.4rem;
       border-radius: 99rem;
-      background: #e6dac6;
+      background: var(--track);
       overflow: hidden;
     }
     .bar span {
@@ -469,14 +469,14 @@ const RING_LENGTH = 100.53;
         min-width: 2rem;
         font-size: 0.76rem;
         font-weight: 700;
-        color: var(--accent);
+        color: var(--accent-ink);
         font-variant-numeric: tabular-nums;
       }
       .drawer__dock-track {
         flex: 1;
         height: 0.34rem;
         border-radius: 99rem;
-        background: #e6dac6;
+        background: var(--track);
         overflow: hidden;
       }
       .drawer__dock-track span {
@@ -519,7 +519,7 @@ const RING_LENGTH = 100.53;
         border-left: 0;
         border-top: 1px solid var(--line-2);
         border-radius: 1.35rem 1.35rem 0 0;
-        box-shadow: 0 -22px 48px -28px rgb(60 45 25 / 55%);
+        box-shadow: 0 -22px 48px -28px rgb(45 20 30 / 55%);
         animation-name: sheet-in;
       }
       @keyframes sheet-in {

@@ -214,7 +214,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       min-height: 100vh;
       min-height: 100dvh;
       background:
-        radial-gradient(48rem 26rem at 50% -12%, #fffaf1, transparent 70%),
+        radial-gradient(48rem 26rem at 50% -12%, #ffffff, transparent 70%),
         var(--bg);
       color: var(--ink);
     }
@@ -227,9 +227,9 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       position: sticky;
       top: 0;
       z-index: 10;
-      border-bottom: 1px solid rgb(214 200 176 / 55%);
-      background: rgb(244 239 229 / 86%);
-      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #25406e;
+      background: #345995;
+      color: #ffffff;
     }
     .navbar__inner {
       display: grid;
@@ -249,7 +249,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       white-space: nowrap;
     }
     .navbar__brand span {
-      color: var(--accent);
+      color: #ffd966;
     }
     .navbar__modes {
       justify-self: center;
@@ -257,26 +257,28 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       align-items: center;
       gap: 0.15rem;
       padding: 0.18rem;
-      border: 1px solid var(--line);
+      border: 1px solid rgb(255 255 255 / 28%);
       border-radius: 99rem;
-      background: var(--surface-2);
+      background: rgb(0 0 0 / 22%);
     }
     .mode {
       padding: 0.34rem 0.64rem;
       border-radius: 99rem;
-      color: var(--ink-2);
+      color: rgb(255 255 255 / 90%);
       font-size: 0.78rem;
       font-weight: 600;
       white-space: nowrap;
     }
     .mode--active {
       background: var(--surface);
-      color: var(--accent);
-      box-shadow: 0 1px 4px rgb(60 45 25 / 12%);
+      color: var(--accent-ink);
+      box-shadow: 0 1px 4px rgb(10 20 40 / 25%);
     }
     .mode:disabled {
-      color: var(--ink-3);
-      opacity: 0.72;
+      color: rgb(255 255 255 / 85%);
+    }
+    .navbar button:focus-visible {
+      outline-color: #ffffff;
     }
     .mode__tag {
       margin-left: 0.3rem;
@@ -284,7 +286,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       font-weight: 650;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--ink-3);
+      color: rgb(255 255 255 / 82%);
     }
     .navbar__level {
       justify-self: end;
@@ -299,7 +301,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       font-weight: 650;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: var(--ink-3);
+      color: rgb(255 255 255 / 80%);
     }
     .navbar__level-value {
       font-size: 0.92rem;
@@ -327,9 +329,9 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     .review__error {
       margin: 0;
       padding: 0.65rem 0.85rem;
-      border: 1px solid #e3aaa4;
+      border: 1px solid #ee8b82;
       border-radius: var(--radius);
-      background: #fde8e6;
+      background: #fdd8d4;
       font-size: 0.92rem;
     }
     .card,
@@ -384,7 +386,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       animation: reveal 220ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
     }
     .dictionary-slot {
-      min-height: 1.125rem;
+      min-height: 1.61rem;
     }
     .card__front:disabled {
       color: var(--ink-3);
@@ -405,7 +407,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       margin: 0;
       font-size: 1.45rem;
       font-weight: 500;
-      color: var(--accent);
+      color: var(--accent-ink);
     }
     .card__gloss-main {
       margin: 0;
@@ -424,24 +426,30 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     .card__audio {
       margin-top: 0.15rem;
       padding: 0.35rem 0.95rem;
-      border: 1px solid var(--line-2);
+      border: 1px solid #63d7c1;
       border-radius: 99rem;
-      background: var(--surface-2);
+      background: #d8f8ef;
+      color: #00614e;
       font-size: 0.87rem;
       font-weight: 500;
     }
     .dictionary {
       font-size: 0.88rem;
       color: var(--ink-2);
+      text-align: center;
       animation: reveal 220ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
     }
     .dictionary summary {
+      display: inline-block;
+      padding: 0.18rem 0.8rem;
+      border: 1px solid var(--line-2);
+      border-radius: 99rem;
+      background: rgb(255 255 255 / 88%);
       list-style: none;
       cursor: pointer;
-      color: var(--accent);
+      color: var(--accent-ink);
       font-size: 0.86rem;
-      font-weight: 500;
-      text-align: center;
+      font-weight: 600;
     }
     .dictionary summary::-webkit-details-marker {
       display: none;
@@ -453,6 +461,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       margin: 0.55rem 0 0;
       padding-left: 1.25rem;
       line-height: 1.45;
+      text-align: left;
     }
     .dictionary__senses li::marker {
       color: var(--ink-3);
@@ -482,7 +491,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     }
     .ratings__btn:hover:not(:disabled) {
       transform: translateY(-1px);
-      box-shadow: 0 5px 14px -8px rgb(60 45 25 / 45%);
+      box-shadow: 0 5px 14px -8px rgb(45 20 30 / 45%);
     }
     .ratings__btn:active:not(:disabled) {
       transform: none;
@@ -492,24 +501,24 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       opacity: 0.65;
     }
     .ratings__btn[data-rating='1'] {
-      border-color: #dfb0a9;
-      background: #fbedeb;
-      color: #7d3b33;
+      border-color: #e87070;
+      background: #ffd9d9;
+      color: #8f1414;
     }
     .ratings__btn[data-rating='2'] {
-      border-color: #dfc79d;
-      background: #fbf3e3;
-      color: #7a5a24;
+      border-color: #d9a520;
+      background: #ffe9a8;
+      color: #6d4c00;
     }
     .ratings__btn[data-rating='3'] {
-      border-color: #b9cfb2;
-      background: #eef5eb;
-      color: #3f603f;
+      border-color: #5db375;
+      background: #c9f0d4;
+      color: #175a32;
     }
     .ratings__btn[data-rating='4'] {
-      border-color: #a6cdc0;
-      background: #e8f4ef;
-      color: #2f6152;
+      border-color: #5d9fd0;
+      background: #cfe7fb;
+      color: #144a6e;
     }
     .review__hint,
     .review__empty {
@@ -533,7 +542,9 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       font-size: 0.9rem;
       font-weight: 500;
     }
-    .card__audio:hover,
+    .card__audio:hover {
+      background: #c2f2e5;
+    }
     .review__reload:hover {
       background: var(--bg-accent);
     }
@@ -547,8 +558,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
         --card-gap: 1.4rem;
         --card-pad-top: 3.25rem;
         background:
-          radial-gradient(60rem 32rem at 50% -12%, #fffaf1, transparent 70%),
-          radial-gradient(36rem 28rem at 50% 110%, rgb(240 228 211 / 55%), transparent 70%),
+          radial-gradient(60rem 32rem at 50% -12%, #ffffff, transparent 70%),
           var(--bg);
       }
       .navbar__inner {
@@ -693,12 +703,6 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       }
       .navbar__level-value {
         font-size: 0.78rem;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .navbar {
-        backdrop-filter: none;
-        background: var(--bg);
       }
     }
   `,
