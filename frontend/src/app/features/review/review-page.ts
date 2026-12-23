@@ -214,7 +214,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       min-height: 100vh;
       min-height: 100dvh;
       background:
-        radial-gradient(48rem 26rem at 50% -12%, #fffaf1, transparent 70%),
+        radial-gradient(48rem 26rem at 50% -12%, #fffaf6, transparent 70%),
         var(--bg);
       color: var(--ink);
     }
@@ -227,8 +227,8 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       position: sticky;
       top: 0;
       z-index: 10;
-      border-bottom: 1px solid rgb(214 200 176 / 55%);
-      background: rgb(244 239 229 / 86%);
+      border-bottom: 1px solid rgb(223 194 168 / 55%);
+      background: rgb(254 239 229 / 86%);
       backdrop-filter: blur(10px);
     }
     .navbar__inner {
@@ -249,7 +249,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       white-space: nowrap;
     }
     .navbar__brand span {
-      color: var(--accent);
+      color: var(--accent-ink);
     }
     .navbar__modes {
       justify-self: center;
@@ -271,8 +271,8 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     }
     .mode--active {
       background: var(--surface);
-      color: var(--accent);
-      box-shadow: 0 1px 4px rgb(60 45 25 / 12%);
+      color: var(--accent-ink);
+      box-shadow: 0 1px 4px rgb(84 48 28 / 12%);
     }
     .mode:disabled {
       color: var(--ink-3);
@@ -327,9 +327,9 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     .review__error {
       margin: 0;
       padding: 0.65rem 0.85rem;
-      border: 1px solid #e3aaa4;
+      border: 1px solid #f4a6b8;
       border-radius: var(--radius);
-      background: #fde8e6;
+      background: #ffe6ec;
       font-size: 0.92rem;
     }
     .card,
@@ -405,7 +405,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       margin: 0;
       font-size: 1.45rem;
       font-weight: 500;
-      color: var(--accent);
+      color: var(--accent-ink);
     }
     .card__gloss-main {
       margin: 0;
@@ -438,7 +438,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     .dictionary summary {
       list-style: none;
       cursor: pointer;
-      color: var(--accent);
+      color: var(--accent-ink);
       font-size: 0.86rem;
       font-weight: 500;
       text-align: center;
@@ -482,7 +482,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     }
     .ratings__btn:hover:not(:disabled) {
       transform: translateY(-1px);
-      box-shadow: 0 5px 14px -8px rgb(60 45 25 / 45%);
+      box-shadow: 0 5px 14px -8px rgb(84 48 28 / 45%);
     }
     .ratings__btn:active:not(:disabled) {
       transform: none;
@@ -492,24 +492,24 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       opacity: 0.65;
     }
     .ratings__btn[data-rating='1'] {
-      border-color: #dfb0a9;
-      background: #fbedeb;
-      color: #7d3b33;
+      border-color: #f7b0c0;
+      background: #ffe6ec;
+      color: #a3002d;
     }
     .ratings__btn[data-rating='2'] {
-      border-color: #dfc79d;
-      background: #fbf3e3;
-      color: #7a5a24;
+      border-color: #f6c3a3;
+      background: #fff0e5;
+      color: #9c3d0d;
     }
     .ratings__btn[data-rating='3'] {
-      border-color: #b9cfb2;
-      background: #eef5eb;
-      color: #3f603f;
+      border-color: #f0dc8a;
+      background: #fff8d9;
+      color: #6f5800;
     }
     .ratings__btn[data-rating='4'] {
-      border-color: #a6cdc0;
-      background: #e8f4ef;
-      color: #2f6152;
+      border-color: #9fd3c4;
+      background: #e6f5f0;
+      color: #00694f;
     }
     .review__hint,
     .review__empty {
@@ -547,8 +547,8 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
         --card-gap: 1.4rem;
         --card-pad-top: 3.25rem;
         background:
-          radial-gradient(60rem 32rem at 50% -12%, #fffaf1, transparent 70%),
-          radial-gradient(36rem 28rem at 50% 110%, rgb(240 228 211 / 55%), transparent 70%),
+          radial-gradient(60rem 32rem at 50% -12%, #fffaf6, transparent 70%),
+          radial-gradient(36rem 28rem at 50% 110%, rgb(249 222 208 / 55%), transparent 70%),
           var(--bg);
       }
       .navbar__inner {
