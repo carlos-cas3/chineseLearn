@@ -78,7 +78,6 @@ summary:focus-visible {
     animation: none;
   }
   .card__front,
-  .progress span,
   .ratings__btn {
     transition: none;
   }
