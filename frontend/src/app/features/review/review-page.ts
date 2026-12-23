@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
 import { Rating } from '../../core/domain/models';
 import { ReviewSession } from '../../application/review-session';
-import { SessionPanel } from './session-panel';
+import { SessionDrawer } from './session-drawer';
 
 interface RatingOption {
   readonly rating: Rating;
@@ -60,7 +60,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
 @Component({
   selector: 'app-review-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SessionPanel],
+  imports: [SessionDrawer],
   template: `
     <main class="review">
       <header class="navbar">
@@ -175,7 +175,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       </div>
 
       @if (session.current()) {
-        <app-session-panel
+        <app-session-drawer
           [position]="position()"
           [total]="session.total()"
           [remaining]="session.remaining()"

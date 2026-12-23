@@ -109,46 +109,72 @@ describe('ReviewPage', () => {
 
     expect(el.querySelector('header.navbar .navbar__brand')?.textContent).toBe('chineseLearn');
     expect(el.querySelector('header.navbar .navbar__level-value')?.textContent).toBe('HSK 1');
-    expect(el.querySelector('app-session-panel')).toBeNull();
+    expect(el.querySelector('app-session-drawer')).toBeNull();
   });
 
-  it('muestra el panel de progreso fuera del cuerpo y plegado a la derecha', async () => {
+  it('muestra el drawer de progreso cerrado como asa lateral y lo despliega', async () => {
     const api = new FakeReviewApi();
     api.queue = [makeCard(1, '爱'), makeCard(2, '八')];
     const { fixture, el } = await setup(api);
 
     expect(el.querySelector('.session__top')).toBeNull();
-    expect(el.querySelector('.review__body app-session-panel')).toBeNull();
-    expect(el.querySelector('app-session-panel')?.parentElement?.classList.contains('review')).toBe(true);
+    expect(el.querySelector('.review__body app-session-drawer')).toBeNull();
+    expect(el.querySelector('app-session-drawer')?.parentElement?.classList.contains('review')).toBe(true);
 
-    const tab = el.querySelector<HTMLButtonElement>('[data-testid="panel-toggle"]')!;
-    expect(tab.getAttribute('aria-expanded')).toBe('false');
-    expect(tab.getAttribute('aria-controls')).toBe('session-panel');
-    expect(tab.querySelector('.panel__tab-count')?.textContent).toBe('2');
-    expect(tab.getAttribute('aria-label')).toContain('Quedan 2');
+    const handle = el.querySelector<HTMLButtonElement>('[data-testid="drawer-toggle"]')!;
+    expect(handle.getAttribute('aria-expanded')).toBe('false');
+    expect(handle.getAttribute('aria-controls')).toBe('session-drawer');
+    expect(handle.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(handle.getAttribute('aria-label')).toContain('Quedan 2');
+    expect(handle.querySelector('.drawer__handle-label')?.textContent).toBe('Progreso');
+    expect(handle.querySelector<HTMLElement>('.drawer__gauge span')?.style.height).toBe('50%');
+    expect(el.querySelector('.drawer')).toBeNull();
+    expect(el.querySelector('.drawer__scrim')).toBeNull();
 
-    const ring = tab.querySelector('[role="progressbar"]')!;
-    expect(ring.getAttribute('aria-valuenow')).toBe('1');
-    expect(ring.getAttribute('aria-valuemax')).toBe('2');
-    expect(ring.getAttribute('aria-valuetext')).toBe('1 de 2');
-
-    tab.click();
+    handle.click();
     fixture.detectChanges();
 
-    expect(el.querySelector('[data-testid="panel-toggle"]')).toBeNull();
-    const card = el.querySelector('.panel__card')!;
-    expect(card).not.toBeNull();
-    expect(card.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('1');
-    expect(card.querySelector('.panel__count strong')?.textContent).toBe('2');
-    expect(card.querySelector('.panel__position')?.textContent?.trim()).toBe('Tarjeta 1 de 2');
-    expect(card.querySelector('.ring__value')?.textContent?.trim()).toBe('50%');
-    expect(card.querySelector<HTMLButtonElement>('.panel__back')?.disabled).toBe(true);
+    expect(el.querySelector('[data-testid="drawer-toggle"]')).toBeNull();
+    expect(el.querySelector('.drawer__scrim')).not.toBeNull();
+    const drawer = el.querySelector('.drawer')!;
+    expect(drawer.getAttribute('role')).toBe('dialog');
+    expect(drawer.getAttribute('aria-modal')).toBe('true');
+    expect(drawer.getAttribute('aria-labelledby')).toBe('session-drawer-title');
+    expect(drawer.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('1');
+    expect(drawer.querySelector('[role="progressbar"]')?.getAttribute('aria-valuemax')).toBe('2');
+    expect(drawer.querySelector('[role="progressbar"]')?.getAttribute('aria-valuetext')).toBe('1 de 2');
+    expect(drawer.querySelector('.ring__value')?.textContent?.trim()).toBe('50%');
+    expect(drawer.querySelector('.drawer__count strong')?.textContent).toBe('2');
+    expect(drawer.querySelector('.drawer__position')?.textContent?.trim()).toBe('Tarjeta 1 de 2');
+    expect(Array.from(drawer.querySelectorAll('.drawer__facts dd')).map((d) => d.textContent?.trim())).toEqual([
+      '2',
+      '0',
+      '2',
+    ]);
+    expect(drawer.querySelector<HTMLButtonElement>('.drawer__back')?.disabled).toBe(true);
 
-    el.querySelector<HTMLButtonElement>('[data-testid="panel-close"]')!.click();
+    el.querySelector<HTMLButtonElement>('[data-testid="drawer-close"]')!.click();
     fixture.detectChanges();
 
-    expect(el.querySelector('[data-testid="panel-toggle"]')).not.toBeNull();
-    expect(el.querySelector('.panel__card')).toBeNull();
+    expect(el.querySelector('[data-testid="drawer-toggle"]')).not.toBeNull();
+    expect(el.querySelector('.drawer')).toBeNull();
+    expect(el.querySelector('.drawer__scrim')).toBeNull();
+  });
+
+  it('cierra el drawer al pulsar el fondo atenuado', async () => {
+    const api = new FakeReviewApi();
+    api.queue = [makeCard(1, '爱')];
+    const { fixture, el } = await setup(api);
+
+    el.querySelector<HTMLButtonElement>('[data-testid="drawer-toggle"]')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.drawer')).not.toBeNull();
+
+    el.querySelector<HTMLElement>('[data-testid="drawer-scrim"]')!.click();
+    fixture.detectChanges();
+
+    expect(el.querySelector('.drawer')).toBeNull();
+    expect(el.querySelector('[data-testid="drawer-toggle"]')).not.toBeNull();
   });
 
   it('muestra solo el carácter antes de revelar', async () => {
@@ -193,8 +219,8 @@ describe('ReviewPage', () => {
     expect(el.textContent).toContain('八');
     expect(el.querySelector('[data-testid="pinyin"]')).toBeNull();
     expect(el.querySelector('[data-testid="dictionary"]')).toBeNull();
-    expect(el.querySelector('.panel__tab-count')?.textContent).toBe('1');
-    expect(el.querySelector('[data-testid="panel-toggle"]')?.getAttribute('aria-label')).toContain('Quedan 1');
+    expect(el.querySelector('.drawer__handle')?.getAttribute('aria-label')).toContain('Quedan 1');
+    expect(el.querySelector('.drawer__handle')?.getAttribute('aria-label')).toContain('100%');
   });
 
   it('no muestra botón de audio si audioUrl es nula', async () => {
@@ -217,14 +243,14 @@ describe('ReviewPage', () => {
     expect(el.querySelector('[data-testid="audio"]')).not.toBeNull();
   });
 
-  it('muestra el progreso de la cola cargada en el panel', async () => {
+  it('muestra el progreso de la cola cargada en el drawer', async () => {
     const api = new FakeReviewApi();
     api.queue = [makeCard(1, '爱'), makeCard(2, '八', { pinyinToned: 'bā', glossEn: 'eight' })];
     const { fixture, el } = await setup(api);
 
-    el.querySelector<HTMLButtonElement>('[data-testid="panel-toggle"]')!.click();
+    el.querySelector<HTMLButtonElement>('[data-testid="drawer-toggle"]')!.click();
     fixture.detectChanges();
-    const bar = el.querySelector('.panel__card')!;
+    const bar = el.querySelector('.drawer')!;
     expect(bar.querySelector<HTMLElement>('.bar span')!.style.transform).toBe('scaleX(0.5)');
 
     el.querySelector<HTMLButtonElement>('[data-testid="front"]')!.click();
@@ -232,10 +258,15 @@ describe('ReviewPage', () => {
     el.querySelector<HTMLButtonElement>('[data-rating="3"]')!.click();
     await settle(fixture);
 
-    const ring = el.querySelector('.panel__card [role="progressbar"]')!;
+    const ring = el.querySelector('.drawer [role="progressbar"]')!;
     expect(ring.getAttribute('aria-valuenow')).toBe('2');
-    expect(el.querySelector<HTMLElement>('.panel__card .bar span')!.style.transform).toBe('scaleX(1)');
-    expect(el.querySelector('.panel__card .ring__value')?.textContent?.trim()).toBe('100%');
+    expect(el.querySelector<HTMLElement>('.drawer .bar span')!.style.transform).toBe('scaleX(1)');
+    expect(el.querySelector('.drawer .ring__value')?.textContent?.trim()).toBe('100%');
+    expect(Array.from(el.querySelectorAll('.drawer__facts dd')).map((d) => d.textContent?.trim())).toEqual([
+      '2',
+      '1',
+      '1',
+    ]);
   });
 
   it('muestra el estado vacío cuando no hay tarjetas', async () => {
