@@ -16,19 +16,19 @@ const RING_LENGTH = 100.53;
     <div class="drawer-root">
       @if (open()) {
         <div class="drawer__scrim" data-testid="drawer-scrim" aria-hidden="true" (click)="closeDrawer()"></div>
-        <aside
+        <dialog
           class="drawer"
           id="session-drawer"
-          role="dialog"
+          open
           aria-modal="true"
           aria-labelledby="session-drawer-title"
         >
           <span class="drawer__grabber" aria-hidden="true"></span>
-          <header class="drawer__head">
-            <div>
+          <div class="drawer__head">
+            <hgroup class="drawer__heading">
               <p class="drawer__eyebrow">Sesión</p>
               <h2 class="drawer__title" id="session-drawer-title">Progreso</h2>
-            </div>
+            </hgroup>
             <button
               type="button"
               class="drawer__close"
@@ -39,9 +39,9 @@ const RING_LENGTH = 100.53;
             >
               <span aria-hidden="true">×</span>
             </button>
-          </header>
+          </div>
 
-          <div class="drawer__summary">
+          <section class="drawer__summary" aria-label="Resumen del progreso">
             <div
               class="ring"
               role="progressbar"
@@ -71,7 +71,7 @@ const RING_LENGTH = 100.53;
               </p>
               <p class="drawer__position">Tarjeta {{ position() }} de {{ total() }}</p>
             </div>
-          </div>
+          </section>
 
           <div class="drawer__bar-row">
             <div class="bar" aria-hidden="true">
@@ -95,13 +95,13 @@ const RING_LENGTH = 100.53;
             </div>
           </dl>
 
-          <footer class="drawer__foot">
+          <div class="drawer__foot">
             <button type="button" class="drawer__back" disabled title="Retroceder: próximamente">
               <span aria-hidden="true">‹</span> Anterior
             </button>
             <span class="drawer__soon">pronto</span>
-          </footer>
-        </aside>
+          </div>
+        </dialog>
       } @else {
         <button
           type="button"
@@ -222,6 +222,7 @@ const RING_LENGTH = 100.53;
     }
     .drawer {
       position: fixed;
+      inset: auto;
       top: 0;
       right: 0;
       bottom: 0;
@@ -230,9 +231,15 @@ const RING_LENGTH = 100.53;
       flex-direction: column;
       gap: 1rem;
       width: min(21rem, calc(100vw - 2.5rem));
+      max-width: none;
+      max-height: none;
+      height: auto;
+      margin: 0;
       padding: calc(1.3rem + env(safe-area-inset-top)) 1.25rem calc(1.35rem + env(safe-area-inset-bottom)) 1.4rem;
+      border: 0;
       border-left: 1px solid var(--line-2);
       background: var(--surface);
+      color: inherit;
       box-shadow: -22px 0 48px -28px rgb(45 20 30 / 55%);
       overflow-y: auto;
       animation: drawer-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -258,6 +265,9 @@ const RING_LENGTH = 100.53;
       align-items: flex-start;
       justify-content: space-between;
       gap: 0.75rem;
+    }
+    .drawer__heading {
+      margin: 0;
     }
     .drawer__eyebrow {
       margin: 0;

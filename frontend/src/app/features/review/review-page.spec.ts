@@ -88,21 +88,72 @@ describe('ReviewPage', () => {
     expect(level.textContent).toContain('HSK 1');
   });
 
-  it('separa la barra de navegación del cuerpo de la página', async () => {
+  it('separa la cabecera del cuerpo de la página', async () => {
     const api = new FakeReviewApi();
     api.queue = [makeCard(1, '爱')];
     const { el } = await setup(api);
 
-    const review = el.querySelector('main.review')!;
-    const navbar = review.querySelector(':scope > header.navbar')!;
+    const navbar = el.querySelector(':scope > header.navbar')!;
+    const review = el.querySelector(':scope > main.review')!;
+    expect(navbar).not.toBeNull();
+    expect(review).not.toBeNull();
+    expect(navbar.contains(review)).toBe(false);
+    expect(review.contains(navbar)).toBe(false);
     const body = review.querySelector(':scope > .review__body')!;
-    expect(navbar.contains(body)).toBe(false);
     expect(body.contains(el.querySelector('.session'))).toBe(true);
     expect(body.querySelector('article.card')).not.toBeNull();
     const show = el.querySelector<HTMLButtonElement>('[data-testid="show-answer"]')!;
     expect(show.textContent).toContain('Mostrar respuesta');
     expect(show.querySelector('.card__key')?.textContent).toBe('Espacio');
     expect(el.querySelector('.hint-touch')).toBeNull();
+  });
+
+  it('construye la página con etiquetas semánticas y declara el idioma de cada texto', async () => {
+    const api = new FakeReviewApi();
+    api.queue = [makeCard(1, '爱')];
+    const { fixture, el } = await setup(api);
+
+    const skip = el.querySelector<HTMLAnchorElement>('a.skip-link')!;
+    expect(skip.getAttribute('href')).toBe('#repaso');
+
+    const header = el.querySelector(':scope > header.navbar')!;
+    const main = el.querySelector(':scope > main.review')!;
+    expect(main.id).toBe('repaso');
+    expect(header.parentElement).toBe(el);
+    expect(el.querySelector('h1.sr-only')?.textContent).toBe('Repaso de vocabulario HSK 1');
+
+    const brand = header.querySelector('p.navbar__brand')!;
+    expect(brand.parentElement?.firstElementChild).toBe(brand);
+    const level = header.querySelector('dl.navbar__level')!;
+    expect(level.querySelector('dt.navbar__level-label')?.textContent).toBe('Nivel');
+    expect(level.querySelector('dd.navbar__level-value')?.textContent).toBe('HSK 1');
+    expect(header.querySelector('nav.navbar__modes')).not.toBeNull();
+
+    const article = main.querySelector('article.card')!;
+    expect(article.getAttribute('aria-label')).toBe('Tarjeta: 爱');
+    expect(article.querySelector('.card__hanzi')?.getAttribute('lang')).toBe('zh-Hans');
+    expect(article.querySelector('.card__pinyin')?.getAttribute('lang')).toBe('zh-Latn-pinyin');
+    expect(article.querySelector('.card__back')?.tagName).toBe('SECTION');
+    expect(article.querySelector('.ratings')?.tagName).toBe('DIV');
+    expect(article.querySelector('.ratings')?.getAttribute('role')).toBe('group');
+    expect(main.querySelector('aside.dictionary-slot')?.getAttribute('aria-label')).toBe('Diccionario');
+
+    el.querySelector<HTMLButtonElement>('[data-testid="front"]')!.click();
+    fixture.detectChanges();
+    expect(article.querySelector('.card__gloss-main')?.getAttribute('lang')).toBe('en');
+    expect(main.querySelector('.dictionary__senses')?.getAttribute('lang')).toBe('en');
+
+    el.querySelector<HTMLButtonElement>('[data-testid="drawer-toggle"]')!.click();
+    fixture.detectChanges();
+    const dialog = el.querySelector('.drawer')!;
+    expect(dialog.tagName).toBe('DIALOG');
+    expect(dialog.hasAttribute('open')).toBe(true);
+    expect(dialog.querySelector('hgroup.drawer__heading h2#session-drawer-title')?.textContent).toBe(
+      'Progreso',
+    );
+    expect(dialog.querySelector('section.drawer__summary')).not.toBeNull();
+    expect(dialog.querySelector('.drawer__head')?.tagName).toBe('DIV');
+    expect(dialog.querySelector('.drawer__foot')?.tagName).toBe('DIV');
   });
 
   it('muestra la barra de navegación también sin tarjetas', async () => {
@@ -148,7 +199,8 @@ describe('ReviewPage', () => {
     expect(el.querySelector('[data-testid="drawer-toggle"]')).toBeNull();
     expect(el.querySelector('.drawer__scrim')).not.toBeNull();
     const drawer = el.querySelector('.drawer')!;
-    expect(drawer.getAttribute('role')).toBe('dialog');
+    expect(drawer.tagName).toBe('DIALOG');
+    expect(drawer.hasAttribute('open')).toBe(true);
     expect(drawer.getAttribute('aria-modal')).toBe('true');
     expect(drawer.getAttribute('aria-labelledby')).toBe('session-drawer-title');
     expect(drawer.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('1');
@@ -347,6 +399,7 @@ describe('ReviewPage', () => {
     const { el } = await setup(api);
 
     expect(el.textContent).toContain('No hay tarjetas para repasar ahora');
+    expect(el.querySelector('section.empty')).not.toBeNull();
     expect(el.querySelector('[data-testid="front"]')).toBeNull();
   });
 
