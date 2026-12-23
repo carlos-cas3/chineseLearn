@@ -288,7 +288,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       width: 100%;
       max-width: 34rem;
       margin: 0 auto;
-      padding: 1.25rem 1.25rem calc(2rem + env(safe-area-inset-bottom));
+      padding: 1.25rem 1.25rem calc(5.25rem + env(safe-area-inset-bottom));
     }
     .session {
       display: flex;

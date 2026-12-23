@@ -132,6 +132,14 @@ describe('ReviewPage', () => {
     expect(el.querySelector('.drawer')).toBeNull();
     expect(el.querySelector('.drawer__scrim')).toBeNull();
 
+    const dock = el.querySelector<HTMLButtonElement>('[data-testid="drawer-dock-toggle"]')!;
+    expect(dock).not.toBeNull();
+    expect(dock.getAttribute('aria-controls')).toBe('session-drawer');
+    expect(dock.getAttribute('aria-label')).toContain('Quedan 2');
+    expect(dock.querySelector('.drawer__dock-pct')?.textContent).toBe('50%');
+    expect(dock.querySelector('.drawer__dock-count')?.textContent?.trim()).toBe('Quedan 2');
+    expect(dock.querySelector<HTMLElement>('.drawer__dock-track span')?.style.transform).toBe('scaleX(0.5)');
+
     handle.click();
     fixture.detectChanges();
 
@@ -169,7 +177,7 @@ describe('ReviewPage', () => {
     api.queue = [makeCard(1, '爱')];
     const { fixture, el } = await setup(api);
 
-    el.querySelector<HTMLButtonElement>('[data-testid="drawer-toggle"]')!.click();
+    el.querySelector<HTMLButtonElement>('[data-testid="drawer-dock-toggle"]')!.click();
     fixture.detectChanges();
     expect(el.querySelector('.drawer')).not.toBeNull();
 
@@ -177,7 +185,7 @@ describe('ReviewPage', () => {
     fixture.detectChanges();
 
     expect(el.querySelector('.drawer')).toBeNull();
-    expect(el.querySelector('[data-testid="drawer-toggle"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="drawer-dock-toggle"]')).not.toBeNull();
   });
 
   it('muestra solo el carácter antes de revelar', async () => {
@@ -224,6 +232,8 @@ describe('ReviewPage', () => {
     expect(el.querySelector('[data-testid="dictionary"]')).toBeNull();
     expect(el.querySelector('.drawer__handle')?.getAttribute('aria-label')).toContain('Quedan 1');
     expect(el.querySelector('.drawer__handle')?.getAttribute('aria-label')).toContain('100%');
+    expect(el.querySelector('.drawer__dock-count')?.textContent?.trim()).toBe('Quedan 1');
+    expect(el.querySelector('[data-testid="drawer-dock-toggle"]')?.getAttribute('aria-label')).toContain('100%');
   });
 
   it('no muestra botón de audio si audioUrl es nula', async () => {
