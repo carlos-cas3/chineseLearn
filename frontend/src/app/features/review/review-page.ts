@@ -214,7 +214,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       min-height: 100vh;
       min-height: 100dvh;
       background:
-        radial-gradient(48rem 26rem at 50% -12%, #ffffff, transparent 70%),
+        radial-gradient(48rem 26rem at 50% -12%, #fde0dc, transparent 70%),
         var(--bg);
       color: var(--ink);
     }
@@ -227,8 +227,8 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       position: sticky;
       top: 0;
       z-index: 10;
-      border-bottom: 1px solid rgb(216 211 204 / 65%);
-      background: rgb(255 255 255 / 86%);
+      border-bottom: 1px solid rgb(217 181 175 / 65%);
+      background: rgb(255 255 255 / 90%);
       backdrop-filter: blur(10px);
     }
     .navbar__inner {
@@ -272,7 +272,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     .mode--active {
       background: var(--surface);
       color: var(--accent-ink);
-      box-shadow: 0 1px 4px rgb(40 25 32 / 12%);
+      box-shadow: 0 1px 4px rgb(45 20 30 / 12%);
     }
     .mode:disabled {
       color: var(--ink-3);
@@ -327,9 +327,9 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     .review__error {
       margin: 0;
       padding: 0.65rem 0.85rem;
-      border: 1px solid #f0b3bd;
+      border: 1px solid #f2a9a3;
       border-radius: var(--radius);
-      background: #fdeaed;
+      background: #fde5e2;
       font-size: 0.92rem;
     }
     .card,
@@ -424,9 +424,10 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     .card__audio {
       margin-top: 0.15rem;
       padding: 0.35rem 0.95rem;
-      border: 1px solid var(--line-2);
+      border: 1px solid #9ee6d7;
       border-radius: 99rem;
-      background: var(--surface-2);
+      background: #ecfbf7;
+      color: #016d58;
       font-size: 0.87rem;
       font-weight: 500;
     }
@@ -482,7 +483,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     }
     .ratings__btn:hover:not(:disabled) {
       transform: translateY(-1px);
-      box-shadow: 0 5px 14px -8px rgb(40 25 32 / 45%);
+      box-shadow: 0 5px 14px -8px rgb(45 20 30 / 45%);
     }
     .ratings__btn:active:not(:disabled) {
       transform: none;
@@ -492,24 +493,24 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       opacity: 0.65;
     }
     .ratings__btn[data-rating='1'] {
-      border-color: #d98a9d;
-      background: #f6cfd9;
-      color: #7d0a2c;
+      border-color: #e99a9a;
+      background: #fde8e8;
+      color: #9b1c1c;
     }
     .ratings__btn[data-rating='2'] {
-      border-color: #f0aeb7;
-      background: #fdeef0;
-      color: #a5192f;
+      border-color: #e0bd5e;
+      background: #fff3d0;
+      color: #7a5800;
     }
     .ratings__btn[data-rating='3'] {
-      border-color: #ead4a2;
-      background: #fff8e8;
-      color: #6b5526;
+      border-color: #8cc49d;
+      background: #e3f5e8;
+      color: #1f6b3a;
     }
     .ratings__btn[data-rating='4'] {
-      border-color: #e9c264;
-      background: #fff0c2;
-      color: #6d5000;
+      border-color: #8fbcdd;
+      background: #e3f1fc;
+      color: #1b5a84;
     }
     .review__hint,
     .review__empty {
@@ -533,7 +534,9 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       font-size: 0.9rem;
       font-weight: 500;
     }
-    .card__audio:hover,
+    .card__audio:hover {
+      background: #dff7f1;
+    }
     .review__reload:hover {
       background: var(--bg-accent);
     }
@@ -547,7 +550,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
         --card-gap: 1.4rem;
         --card-pad-top: 3.25rem;
         background:
-          radial-gradient(60rem 32rem at 50% -12%, #ffffff, transparent 70%),
+          radial-gradient(60rem 32rem at 50% -12%, #fde0dc, transparent 70%),
           var(--bg);
       }
       .navbar__inner {

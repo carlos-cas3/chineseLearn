@@ -217,7 +217,7 @@ const RING_LENGTH = 100.53;
       position: fixed;
       inset: 0;
       z-index: 25;
-      background: rgb(30 22 26 / 32%);
+      background: rgb(35 16 26 / 32%);
       animation: scrim-in 160ms ease-out both;
     }
     .drawer {
@@ -233,7 +233,7 @@ const RING_LENGTH = 100.53;
       padding: calc(1.3rem + env(safe-area-inset-top)) 1.25rem calc(1.35rem + env(safe-area-inset-bottom)) 1.4rem;
       border-left: 1px solid var(--line-2);
       background: var(--surface);
-      box-shadow: -22px 0 48px -28px rgb(40 25 32 / 55%);
+      box-shadow: -22px 0 48px -28px rgb(45 20 30 / 55%);
       overflow-y: auto;
       animation: drawer-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
@@ -519,7 +519,7 @@ const RING_LENGTH = 100.53;
         border-left: 0;
         border-top: 1px solid var(--line-2);
         border-radius: 1.35rem 1.35rem 0 0;
-        box-shadow: 0 -22px 48px -28px rgb(40 25 32 / 55%);
+        box-shadow: 0 -22px 48px -28px rgb(45 20 30 / 55%);
         animation-name: sheet-in;
       }
       @keyframes sheet-in {
