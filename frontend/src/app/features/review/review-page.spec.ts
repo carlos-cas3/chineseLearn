@@ -80,10 +80,27 @@ describe('ReviewPage', () => {
     expect(upcoming.textContent).toContain('Producción');
     expect(upcoming.disabled).toBe(true);
 
+    const inner = navbar.querySelector('.navbar__inner')!;
+    expect(inner).not.toBeNull();
     const level = navbar.querySelector('.navbar__level')!;
-    expect(navbar.lastElementChild).toBe(level);
+    expect(inner.lastElementChild).toBe(level);
     expect(level.textContent).toContain('Nivel');
     expect(level.textContent).toContain('HSK 1');
+  });
+
+  it('separa la barra de navegación del cuerpo de la página', async () => {
+    const api = new FakeReviewApi();
+    api.queue = [makeCard(1, '爱')];
+    const { el } = await setup(api);
+
+    const review = el.querySelector('main.review')!;
+    const navbar = review.querySelector(':scope > header.navbar')!;
+    const body = review.querySelector(':scope > .review__body')!;
+    expect(navbar.contains(body)).toBe(false);
+    expect(body.contains(el.querySelector('.session'))).toBe(true);
+    expect(body.querySelector('article.card')).not.toBeNull();
+    expect(el.querySelector('.hint-touch')?.textContent).toContain('Toca el carácter');
+    expect(el.querySelector('.hint-click')?.textContent).toContain('Haz clic en el carácter');
   });
 
   it('muestra la barra de navegación también sin tarjetas', async () => {

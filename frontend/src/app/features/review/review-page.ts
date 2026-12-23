@@ -62,123 +62,130 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
   template: `
     <main class="review">
       <header class="navbar">
-        <div class="navbar__brand">chinese<span>Learn</span></div>
-        <nav class="navbar__modes" aria-label="Modos de estudio">
-          <span class="mode mode--active" aria-current="page">Repaso</span>
-          <button
-            type="button"
-            class="mode"
-            disabled
-            title="Producción: próximamente (fase 2)"
-            aria-label="Producción (próximamente)"
-          >
-            Producción<span class="mode__tag" aria-hidden="true">pronto</span>
-          </button>
-        </nav>
-        <div class="navbar__level">
-          <span class="navbar__level-label">Nivel</span>
-          <span class="navbar__level-value">HSK 1</span>
+        <div class="navbar__inner">
+          <div class="navbar__brand">chinese<span>Learn</span></div>
+          <nav class="navbar__modes" aria-label="Modos de estudio">
+            <span class="mode mode--active" aria-current="page">Repaso</span>
+            <button
+              type="button"
+              class="mode"
+              disabled
+              title="Producción: próximamente (fase 2)"
+              aria-label="Producción (próximamente)"
+            >
+              Producción<span class="mode__tag" aria-hidden="true">pronto</span>
+            </button>
+          </nav>
+          <div class="navbar__level">
+            <span class="navbar__level-label">Nivel</span>
+            <span class="navbar__level-value">HSK 1</span>
+          </div>
         </div>
       </header>
 
-      @if (session.errorMessage(); as message) {
-        <p class="review__error" role="alert">{{ message }}</p>
-      }
+      <div class="review__body">
+        @if (session.errorMessage(); as message) {
+          <p class="review__error" role="alert">{{ message }}</p>
+        }
 
-      @if (session.isLoading()) {
-        <p class="review__hint">Cargando tarjetas…</p>
-      } @else if (session.current(); as card) {
-        <section class="session" aria-label="Sesión de repaso">
-          <div class="session__top">
-            <div
-              class="progress"
-              role="progressbar"
-              aria-label="Progreso de la sesión"
-              aria-valuemin="0"
-              [attr.aria-valuemax]="session.total()"
-              [attr.aria-valuenow]="position()"
-              [attr.aria-valuetext]="position() + ' de ' + session.total()"
-            >
-              <span [style.transform]="'scaleX(' + progress() + ')'"></span>
-            </div>
-            <p class="session__count">Quedan {{ session.remaining() }}</p>
-          </div>
-
-          <div class="stage">
-            <article class="card" [class.card--frontable]="!session.isRevealed()" (click)="reveal()">
-              <button
-                type="button"
-                class="card__front"
-                data-testid="front"
-                [attr.aria-label]="session.isRevealed() ? null : 'Mostrar respuesta'"
-                [disabled]="session.isRevealed()"
-                (click)="reveal()"
+        @if (session.isLoading()) {
+          <p class="review__hint">Cargando tarjetas…</p>
+        } @else if (session.current(); as card) {
+          <section class="session" aria-label="Sesión de repaso">
+            <div class="session__top">
+              <div
+                class="progress"
+                role="progressbar"
+                aria-label="Progreso de la sesión"
+                aria-valuemin="0"
+                [attr.aria-valuemax]="session.total()"
+                [attr.aria-valuenow]="position()"
+                [attr.aria-valuetext]="position() + ' de ' + session.total()"
               >
-                <span class="card__hanzi">{{ card.word.hanzi }}</span>
-              </button>
+                <span [style.transform]="'scaleX(' + progress() + ')'"></span>
+              </div>
+              <p class="session__count">Quedan {{ session.remaining() }}</p>
+            </div>
+
+            <div class="stage">
+              <article class="card" [class.card--frontable]="!session.isRevealed()" (click)="reveal()">
+                <button
+                  type="button"
+                  class="card__front"
+                  data-testid="front"
+                  [attr.aria-label]="session.isRevealed() ? null : 'Mostrar respuesta'"
+                  [disabled]="session.isRevealed()"
+                  (click)="reveal()"
+                >
+                  <span class="card__hanzi">{{ card.word.hanzi }}</span>
+                </button>
+
+                @if (session.isRevealed()) {
+                  <section class="card__back" aria-live="polite">
+                    <p class="card__pinyin" data-testid="pinyin">{{ card.word.pinyinToned }}</p>
+                    @if (gloss(); as g) {
+                      <p class="card__gloss-main" data-testid="gloss">{{ g.main }}</p>
+                      @if (g.secondary.length) {
+                        <p class="card__gloss-alt" data-testid="gloss-alt">{{ g.secondary.join(' · ') }}</p>
+                      }
+                    }
+                    @if (card.word.audioUrl; as audioUrl) {
+                      <button
+                        type="button"
+                        class="card__audio"
+                        data-testid="audio"
+                        (click)="playAudio(audioUrl)"
+                      >
+                        Escuchar
+                      </button>
+                    }
+                  </section>
+
+                  <nav class="ratings" aria-label="Calificar la tarjeta">
+                    @for (option of ratingOptions; track option.rating) {
+                      <button
+                        type="button"
+                        class="ratings__btn"
+                        [attr.data-rating]="option.rating"
+                        [disabled]="session.isSubmitting()"
+                        (click)="rate(option.rating)"
+                      >
+                        {{ option.label }}
+                      </button>
+                    }
+                  </nav>
+                } @else {
+                  <p class="review__hint">
+                    <span class="hint-touch">Toca el carácter para ver la respuesta</span>
+                    <span class="hint-click">Haz clic en el carácter para ver la respuesta</span>
+                  </p>
+                }
+              </article>
 
               @if (session.isRevealed()) {
-                <section class="card__back" aria-live="polite">
-                  <p class="card__pinyin" data-testid="pinyin">{{ card.word.pinyinToned }}</p>
-                  @if (gloss(); as g) {
-                    <p class="card__gloss-main" data-testid="gloss">{{ g.main }}</p>
-                    @if (g.secondary.length) {
-                      <p class="card__gloss-alt" data-testid="gloss-alt">{{ g.secondary.join(' · ') }}</p>
+                @if (gloss(); as g) {
+                  <details class="dictionary" data-testid="dictionary">
+                    <summary>Diccionario · todas las acepciones ({{ g.all.length }})</summary>
+                    <ol class="dictionary__senses">
+                      @for (sense of g.all; track $index) {
+                        <li>{{ sense }}</li>
+                      }
+                    </ol>
+                    @if (g.classifiers.length) {
+                      <p class="dictionary__classifier">Clasificador: {{ g.classifiers.join(' · ') }}</p>
                     }
-                  }
-                  @if (card.word.audioUrl; as audioUrl) {
-                    <button
-                      type="button"
-                      class="card__audio"
-                      data-testid="audio"
-                      (click)="playAudio(audioUrl)"
-                    >
-                      Escuchar
-                    </button>
-                  }
-                </section>
-
-                <nav class="ratings" aria-label="Calificar la tarjeta">
-                  @for (option of ratingOptions; track option.rating) {
-                    <button
-                      type="button"
-                      class="ratings__btn"
-                      [attr.data-rating]="option.rating"
-                      [disabled]="session.isSubmitting()"
-                      (click)="rate(option.rating)"
-                    >
-                      {{ option.label }}
-                    </button>
-                  }
-                </nav>
-              } @else {
-                <p class="review__hint">Toca el carácter para ver la respuesta</p>
+                  </details>
+                }
               }
-            </article>
-
-            @if (session.isRevealed()) {
-              @if (gloss(); as g) {
-                <details class="dictionary" data-testid="dictionary">
-                  <summary>Diccionario · todas las acepciones ({{ g.all.length }})</summary>
-                  <ol class="dictionary__senses">
-                    @for (sense of g.all; track $index) {
-                      <li>{{ sense }}</li>
-                    }
-                  </ol>
-                  @if (g.classifiers.length) {
-                    <p class="dictionary__classifier">Clasificador: {{ g.classifiers.join(' · ') }}</p>
-                  }
-                </details>
-              }
-            }
+            </div>
+          </section>
+        } @else {
+          <div class="empty">
+            <p class="review__empty">No hay tarjetas para repasar ahora.</p>
+            <button type="button" class="review__reload" (click)="reload()">Volver a cargar</button>
           </div>
-        </section>
-      } @else {
-        <div class="empty">
-          <p class="review__empty">No hay tarjetas para repasar ahora.</p>
-          <button type="button" class="review__reload" (click)="reload()">Volver a cargar</button>
-        </div>
-      }
+        }
+      </div>
     </main>
   `,
   styles: `
@@ -193,26 +200,26 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     }
     .review {
       min-height: 100dvh;
-      max-width: 30rem;
-      margin: 0 auto;
-      padding: 0 1.25rem calc(2rem + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
-      gap: 1.1rem;
     }
     .navbar {
       position: sticky;
       top: 0;
       z-index: 10;
+      border-bottom: 1px solid rgb(214 200 176 / 55%);
+      background: rgb(244 239 229 / 86%);
+      backdrop-filter: blur(10px);
+    }
+    .navbar__inner {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
       gap: 0.5rem;
-      margin: 0 -1.25rem;
+      width: 100%;
+      max-width: 72rem;
+      margin: 0 auto;
       padding: calc(0.85rem + env(safe-area-inset-top)) 1.25rem 0.85rem;
-      border-bottom: 1px solid rgb(214 200 176 / 55%);
-      background: rgb(244 239 229 / 86%);
-      backdrop-filter: blur(10px);
     }
     .navbar__brand {
       justify-self: start;
@@ -277,6 +284,16 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     .navbar__level-value {
       font-size: 0.92rem;
       font-weight: 700;
+    }
+    .review__body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      width: 100%;
+      max-width: 34rem;
+      margin: 0 auto;
+      padding: 1.25rem 1.25rem calc(2rem + env(safe-area-inset-bottom));
     }
     .session {
       display: flex;
@@ -483,6 +500,9 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     .review__hint {
       font-size: 0.9rem;
     }
+    .hint-click {
+      display: none;
+    }
     .empty {
       gap: 1rem;
       padding: 2rem 1.5rem;
@@ -500,8 +520,107 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     .review__reload:hover {
       background: var(--bg-accent);
     }
-    .review > .review__hint {
+    .review__body > .review__hint {
       margin-block: auto;
+    }
+    @media (min-width: 48rem) {
+      :host {
+        background:
+          radial-gradient(60rem 32rem at 50% -12%, #fffaf1, transparent 70%),
+          radial-gradient(36rem 28rem at 50% 110%, rgb(240 228 211 / 55%), transparent 70%),
+          var(--bg);
+      }
+      .navbar__inner {
+        gap: 1rem;
+        padding: 1rem clamp(1.5rem, 4vw, 3rem);
+      }
+      .navbar__brand {
+        font-size: 1.16rem;
+      }
+      .navbar__modes {
+        gap: 0.2rem;
+        padding: 0.22rem;
+      }
+      .mode {
+        padding: 0.45rem 0.9rem;
+        font-size: 0.88rem;
+      }
+      .mode__tag {
+        font-size: 0.62rem;
+      }
+      .navbar__level-label {
+        font-size: 0.62rem;
+      }
+      .navbar__level-value {
+        font-size: 1.04rem;
+      }
+      .review__body {
+        max-width: 44rem;
+        gap: 1.25rem;
+        padding: 2rem 2rem 3rem;
+      }
+      .session {
+        gap: 1.15rem;
+      }
+      .session__top {
+        gap: 1rem;
+      }
+      .session__count {
+        font-size: 0.96rem;
+      }
+      .progress {
+        height: 0.5rem;
+      }
+      .card {
+        min-height: 24rem;
+        justify-content: center;
+        gap: 1.4rem;
+        padding: 3.25rem 2.5rem 2.5rem;
+      }
+      .card__hanzi {
+        font-size: clamp(5.5rem, 9vw, 8rem);
+      }
+      .card__pinyin {
+        font-size: 1.85rem;
+      }
+      .card__gloss-main {
+        font-size: 1.48rem;
+      }
+      .card__gloss-alt {
+        font-size: 1.05rem;
+      }
+      .card__audio {
+        margin-top: 0.3rem;
+        padding: 0.45rem 1.15rem;
+        font-size: 0.95rem;
+      }
+      .ratings {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.75rem;
+      }
+      .ratings__btn {
+        padding: 0.9rem 0.6rem;
+        font-size: 1rem;
+      }
+      .dictionary {
+        font-size: 0.98rem;
+      }
+      .review__hint {
+        font-size: 0.98rem;
+      }
+      .review__error {
+        padding: 0.8rem 1rem;
+        font-size: 1rem;
+      }
+      .empty {
+        padding: 3rem 2.5rem;
+      }
+      .hint-touch {
+        display: none;
+      }
+      .hint-click {
+        display: inline;
+      }
     }
     @media (max-width: 30rem) {
       .mode__tag {
@@ -509,7 +628,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       }
     }
     @media (max-width: 26.5rem) {
-      .navbar {
+      .navbar__inner {
         gap: 0.35rem;
       }
       .navbar__brand {
@@ -528,12 +647,11 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       }
     }
     @media (max-width: 23rem) {
-      .review {
+      .review__body {
         padding-inline: 0.65rem;
       }
-      .navbar {
+      .navbar__inner {
         gap: 0.3rem;
-        margin-inline: -0.65rem;
         padding-inline: 0.65rem;
       }
       .navbar__brand {
@@ -548,7 +666,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       }
     }
     @media (max-width: 21rem) {
-      .navbar {
+      .navbar__inner {
         gap: 0.22rem;
       }
       .navbar__brand {
@@ -563,7 +681,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       }
     }
     @media (max-width: 18rem) {
-      .navbar {
+      .navbar__inner {
         gap: 0.16rem;
       }
       .navbar__brand {
