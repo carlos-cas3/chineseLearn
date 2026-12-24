@@ -383,14 +383,24 @@ describe('ReviewPage', () => {
     expect(el.querySelector('[data-testid="drawer-dock-toggle"]')?.getAttribute('aria-label')).toContain('100%');
   });
 
-  it('no muestra botón de audio si audioUrl es nula', async () => {
+  it('muestra los iconos de audio deshabilitados si audioUrl es nula', async () => {
     const api = new FakeReviewApi();
     api.queue = [makeCard(1, '爱')];
     const { fixture, el } = await setup(api);
     el.querySelector<HTMLButtonElement>('[data-testid="front"]')!.click();
     fixture.detectChanges();
 
-    expect(el.querySelector('[data-testid="audio"]')).toBeNull();
+    const normal = el.querySelector<HTMLButtonElement>('[data-testid="audio"]')!;
+    const slow = el.querySelector<HTMLButtonElement>('[data-testid="audio-slow"]')!;
+    expect(normal).not.toBeNull();
+    expect(slow).not.toBeNull();
+    expect(normal.querySelector('svg')).not.toBeNull();
+    expect(slow.querySelector('svg')).not.toBeNull();
+    expect(normal.disabled).toBe(true);
+    expect(slow.disabled).toBe(true);
+    expect(normal.getAttribute('title')).toBe('Audio no disponible');
+    expect(slow.getAttribute('title')).toBe('Audio no disponible');
+    expect(normal.classList.contains('card__audio--selected')).toBe(true);
   });
 
   it('muestra botón de audio si la palabra tiene audioUrl', async () => {
