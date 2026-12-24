@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { ReviewPage, splitGloss } from './review-page';
 import { REVIEW_API, ReviewApi } from '../../core/ports/review-api';
 import { DueCard, ReviewRequest, Word } from '../../core/domain/models';
@@ -103,6 +104,93 @@ describe('ReviewPage', () => {
     expect(show.textContent).toContain('Mostrar respuesta');
     expect(show.querySelector('.card__key')?.textContent).toBe('Espacio');
     expect(el.querySelector('.hint-touch')).toBeNull();
+  });
+
+  it('coloca el botón de acciones fuera de la tarjeta y despliega tres acciones circulares', async () => {
+    const api = new FakeReviewApi();
+    api.queue = [makeCard(1, '爱')];
+    const { fixture, el } = await setup(api);
+
+    const card = el.querySelector('article.card')!;
+    const actions = el.querySelector('app-card-actions')!;
+    expect(actions).not.toBeNull();
+    expect(card.contains(actions)).toBe(false);
+    expect(actions.previousElementSibling).toBe(card);
+    expect(actions.classList.contains('stage__actions')).toBe(true);
+
+    const toggle = el.querySelector<HTMLButtonElement>('[data-testid="card-actions-toggle"]')!;
+    expect(toggle.getAttribute('aria-haspopup')).toBe('menu');
+    expect(toggle.getAttribute('aria-controls')).toBe('card-actions-menu');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-label')).toBe('Acciones de la tarjeta');
+
+    const menu = el.querySelector<HTMLElement>('[data-testid="card-actions-menu"]')!;
+    expect(menu.getAttribute('role')).toBe('menu');
+    expect(menu.hasAttribute('inert')).toBe(true);
+    const items = Array.from(menu.querySelectorAll<HTMLButtonElement>('[data-testid="card-action"]'));
+    expect(items).toHaveLength(3);
+    expect(items.map((item) => item.getAttribute('aria-label'))).toEqual([
+      'Marcar',
+      'Editar',
+      'Eliminar',
+    ]);
+    expect(items.every((item) => item.getAttribute('role') === 'menuitem')).toBe(true);
+    expect(items.map((item) => item.getAttribute('data-slot'))).toEqual(['0', '1', '2']);
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(toggle.getAttribute('aria-label')).toBe('Cerrar acciones de la tarjeta');
+    expect(menu.hasAttribute('inert')).toBe(false);
+
+    items[0].click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(menu.hasAttribute('inert')).toBe(true);
+  });
+
+  it('cierra el menú de acciones con Escape o al pulsar fuera', async () => {
+    const api = new FakeReviewApi();
+    api.queue = [makeCard(1, '爱')];
+    const { fixture, el } = await setup(api);
+
+    const toggle = el.querySelector<HTMLButtonElement>('[data-testid="card-actions-toggle"]')!;
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(toggle);
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('cierra el menú de acciones al pasar a la siguiente tarjeta', async () => {
+    const api = new FakeReviewApi();
+    api.queue = [makeCard(1, '爱'), makeCard(2, '八', { pinyinToned: 'bā', glossEn: 'eight' })];
+    const { fixture, el } = await setup(api);
+
+    const toggle = el.querySelector<HTMLButtonElement>('[data-testid="card-actions-toggle"]')!;
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+
+    el.querySelector<HTMLButtonElement>('[data-testid="front"]')!.click();
+    fixture.detectChanges();
+    el.querySelector<HTMLButtonElement>('[data-rating="3"]')!.click();
+    await settle(fixture);
+
+    expect(el.querySelector('[data-testid="card-actions-toggle"]')?.getAttribute('aria-expanded')).toBe(
+      'false',
+    );
   });
 
   it('muestra la barra de navegación también sin tarjetas', async () => {
@@ -312,7 +400,46 @@ describe('ReviewPage', () => {
     el.querySelector<HTMLButtonElement>('[data-testid="front"]')!.click();
     fixture.detectChanges();
 
-    expect(el.querySelector('[data-testid="audio"]')).not.toBeNull();
+    const normal = el.querySelector<HTMLButtonElement>('[data-testid="audio"]');
+    const slow = el.querySelector<HTMLButtonElement>('[data-testid="audio-slow"]');
+    expect(normal).not.toBeNull();
+    expect(slow).not.toBeNull();
+    expect(normal?.querySelector('svg')).not.toBeNull();
+    expect(slow?.querySelector('svg')).not.toBeNull();
+    expect(normal?.getAttribute('aria-pressed')).toBe('true');
+    expect(slow?.getAttribute('aria-pressed')).toBe('false');
+    expect(normal?.classList.contains('card__audio--selected')).toBe(true);
+    expect(slow?.classList.contains('card__audio--selected')).toBe(false);
+  });
+
+  it('alterna la velocidad normal y lenta y marca el icono seleccionado', async () => {
+    const api = new FakeReviewApi();
+    api.queue = [makeCard(1, '爱', { audioUrl: 'audio/hsk1/0001.mp3' })];
+    const { fixture, el } = await setup(api);
+    el.querySelector<HTMLButtonElement>('[data-testid="front"]')!.click();
+    fixture.detectChanges();
+
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+    const normal = el.querySelector<HTMLButtonElement>('[data-testid="audio"]')!;
+    const slow = el.querySelector<HTMLButtonElement>('[data-testid="audio-slow"]')!;
+
+    slow.click();
+    fixture.detectChanges();
+    expect(slow.getAttribute('aria-pressed')).toBe('true');
+    expect(normal.getAttribute('aria-pressed')).toBe('false');
+    expect(slow.classList.contains('card__audio--selected')).toBe(true);
+    expect(normal.classList.contains('card__audio--selected')).toBe(false);
+
+    normal.click();
+    fixture.detectChanges();
+    expect(normal.getAttribute('aria-pressed')).toBe('true');
+    expect(slow.getAttribute('aria-pressed')).toBe('false');
+    expect(normal.classList.contains('card__audio--selected')).toBe(true);
+    expect(slow.classList.contains('card__audio--selected')).toBe(false);
+
+    play.mockRestore();
+    pause.mockRestore();
   });
 
   it('muestra el progreso de la cola cargada en el drawer', async () => {
