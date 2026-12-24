@@ -1,12 +1,17 @@
-import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject, signal } from '@angular/core';
 import { Rating } from '../../core/domain/models';
 import { ReviewSession } from '../../application/review-session';
+import { CardAction, CardActions } from './card-actions';
 import { SessionDrawer } from './session-drawer';
 
 interface RatingOption {
   readonly rating: Rating;
   readonly label: string;
 }
+
+type AudioSpeed = 'normal' | 'slow';
+
+const AUDIO_RATE: Record<AudioSpeed, number> = { normal: 1, slow: 0.7 };
 
 /** Glosa de CC-CEDICT (acepciones unidas con «; ») partida para leerla en la tarjeta. */
 export interface GlossView {
@@ -60,7 +65,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
 @Component({
   selector: 'app-review-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SessionDrawer],
+  imports: [SessionDrawer, CardActions],
   host: { '(document:keydown)': 'onKeydown($event)' },
   template: `
     <a class="skip-link" href="#repaso">Saltar al repaso</a>
@@ -132,16 +137,64 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
                           <p class="card__gloss-alt" data-testid="gloss-alt" lang="en">{{ g.secondary.join(' · ') }}</p>
                         }
                       }
-                      @if (card.word.audioUrl; as audioUrl) {
+                      <div class="card__audio-group" role="group" aria-label="Escuchar pronunciación">
                         <button
                           type="button"
                           class="card__audio"
                           data-testid="audio"
-                          (click)="playAudio(audioUrl)"
+                          [class.card__audio--playing]="playingSpeed() === 'normal'"
+                          [disabled]="!card.word.audioUrl"
+                          [attr.aria-label]="
+                            card.word.audioUrl
+                              ? 'Escuchar pronunciación'
+                              : 'Escuchar pronunciación (audio no disponible)'
+                          "
+                          [attr.title]="
+                            card.word.audioUrl
+                              ? 'Escuchar pronunciación (púlsalo de nuevo para repetir)'
+                              : 'Audio no disponible'
+                          "
+                          (click)="playAudio(card.word.audioUrl, 'normal')"
                         >
-                          Escuchar
+                          <svg class="card__audio-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                              class="card__audio-body"
+                              d="M4 9.4h3.1L11.5 6v12l-4.4-3.4H4a1.1 1.1 0 0 1-1.1-1.1v-3a1.1 1.1 0 0 1 1.1-1.1Z"
+                            />
+                            <path
+                              class="card__audio-wave"
+                              d="M14.8 9.3a3.8 3.8 0 0 1 0 5.4M17.4 6.8a7.4 7.4 0 0 1 0 10.4"
+                            />
+                          </svg>
+                          <span class="card__audio-label">Escuchar</span>
                         </button>
-                      }
+                        <button
+                          type="button"
+                          class="card__audio card__audio--slow"
+                          data-testid="audio-slow"
+                          [class.card__audio--playing]="playingSpeed() === 'slow'"
+                          [disabled]="!card.word.audioUrl"
+                          [attr.aria-label]="
+                            card.word.audioUrl
+                              ? 'Escuchar más lento (0.7×)'
+                              : 'Escuchar más lento (audio no disponible)'
+                          "
+                          [attr.title]="
+                            card.word.audioUrl
+                              ? 'Escuchar lento a 0.7× (púlsalo de nuevo para repetir)'
+                              : 'Audio no disponible'
+                          "
+                          (click)="playAudio(card.word.audioUrl, 'slow')"
+                        >
+                          <svg class="card__audio-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path class="card__audio-wave" d="M2.8 17.5h15.4a2.8 2.8 0 0 0 2.8-2.8c0-1.4-1.1-2.6-2.5-2.6" />
+                            <path class="card__audio-wave" d="M17.4 12.1a5.3 5.3 0 1 0-10.1 2.1" />
+                            <path class="card__audio-wave" d="M13.3 12.1a2.4 2.4 0 1 1-2.4-2.4 3.7 3.7 0 1 0 3.7 3.7" />
+                            <path class="card__audio-wave" d="M18.5 12.3c-.2-1.9.5-3.2 1.5-4.1M20 8.2v2.1M18.8 9.1l1.2-.9" />
+                          </svg>
+                          <span class="card__audio-label">Lento</span>
+                        </button>
+                      </div>
                     </section>
 
                     <div class="ratings" role="group" aria-label="Calificar la tarjeta">
@@ -174,6 +227,12 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
                   }
                 </div>
               </article>
+
+              <app-card-actions
+                class="stage__actions"
+                [actions]="cardActions"
+                [cardId]="card.cardId"
+              />
 
               @if (gloss(); as g) {
                 <aside class="dictionary-slot" aria-label="Diccionario">
@@ -436,16 +495,6 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       color: var(--ink-2);
       text-align: center;
     }
-    .card__audio {
-      margin-top: 0.15rem;
-      padding: 0.35rem 0.95rem;
-      border: 1px solid #63d7c1;
-      border-radius: 99rem;
-      background: #d8f8ef;
-      color: #00614e;
-      font-size: 0.87rem;
-      font-weight: 500;
-    }
     .dictionary {
       font-size: 0.88rem;
       color: var(--ink-2);
@@ -555,9 +604,6 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       font-size: 0.9rem;
       font-weight: 500;
     }
-    .card__audio:hover {
-      background: #c2f2e5;
-    }
     .review__reload:hover {
       background: var(--bg-accent);
     }
@@ -617,11 +663,6 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       }
       .card__gloss-alt {
         font-size: 1.05rem;
-      }
-      .card__audio {
-        margin-top: 0.3rem;
-        padding: 0.45rem 1.15rem;
-        font-size: 0.95rem;
       }
       .ratings {
         grid-template-columns: repeat(4, 1fr);
@@ -722,7 +763,9 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
 })
 export class ReviewPage implements OnInit {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private playingAudio: HTMLAudioElement | null = null;
   protected readonly session = inject(ReviewSession);
+  protected readonly playingSpeed = signal<AudioSpeed | null>(null);
   protected readonly gloss = computed(() => splitGloss(this.session.current()?.word.glossEn));
   protected readonly position = computed(() => {
     const total = this.session.total();
@@ -734,6 +777,13 @@ export class ReviewPage implements OnInit {
     { rating: 2, label: 'Difícil' },
     { rating: 3, label: 'Bien' },
     { rating: 4, label: 'Fácil' },
+  ];
+
+  /** Acciones de muestra para probar el despliegue circular; se cablearán después. */
+  protected readonly cardActions: readonly CardAction[] = [
+    { id: 'mark', label: 'Marcar', icon: 'flag' },
+    { id: 'edit', label: 'Editar', icon: 'edit' },
+    { id: 'delete', label: 'Eliminar', icon: 'delete' },
   ];
 
   ngOnInit(): void {
@@ -806,11 +856,27 @@ export class ReviewPage implements OnInit {
     void this.session.load();
   }
 
-  protected playAudio(url: string): void {
+  protected playAudio(url: string | null, speed: AudioSpeed = 'normal'): void {
+    if (!url) {
+      return;
+    }
+    this.playingAudio?.pause();
     const audio = new Audio(url);
-    audio
+    audio.playbackRate = AUDIO_RATE[speed];
+    audio.preservesPitch = true;
+    this.playingAudio = audio;
+    this.playingSpeed.set(speed);
+    const release = () => {
+      if (this.playingAudio === audio) {
+        this.playingAudio = null;
+        this.playingSpeed.set(null);
+      }
+    };
+    audio.addEventListener('ended', release);
+    audio.addEventListener('error', release);
+    void audio
       .play()
       .then(() => this.session.markAudioPlayed())
-      .catch(() => undefined);
+      .catch(release);
   }
 }
