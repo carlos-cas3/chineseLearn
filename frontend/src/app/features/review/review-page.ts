@@ -133,15 +133,18 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
                           type="button"
                           class="card__audio"
                           data-testid="audio"
-                          [class.card__audio--selected]="audioSpeed() === 'normal'"
-                          [attr.aria-pressed]="audioSpeed() === 'normal'"
+                          [class.card__audio--playing]="playingSpeed() === 'normal'"
                           [disabled]="!card.word.audioUrl"
                           [attr.aria-label]="
                             card.word.audioUrl
-                              ? 'Escuchar a velocidad normal'
-                              : 'Escuchar a velocidad normal (audio no disponible)'
+                              ? 'Escuchar pronunciación'
+                              : 'Escuchar pronunciación (audio no disponible)'
                           "
-                          [attr.title]="card.word.audioUrl ? 'Escuchar' : 'Audio no disponible'"
+                          [attr.title]="
+                            card.word.audioUrl
+                              ? 'Escuchar pronunciación (púlsalo de nuevo para repetir)'
+                              : 'Audio no disponible'
+                          "
                           (click)="playAudio(card.word.audioUrl, 'normal')"
                         >
                           <svg class="card__audio-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -154,20 +157,24 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
                               d="M14.8 9.3a3.8 3.8 0 0 1 0 5.4M17.4 6.8a7.4 7.4 0 0 1 0 10.4"
                             />
                           </svg>
+                          <span class="card__audio-label">Escuchar</span>
                         </button>
                         <button
                           type="button"
                           class="card__audio card__audio--slow"
                           data-testid="audio-slow"
-                          [class.card__audio--selected]="audioSpeed() === 'slow'"
-                          [attr.aria-pressed]="audioSpeed() === 'slow'"
+                          [class.card__audio--playing]="playingSpeed() === 'slow'"
                           [disabled]="!card.word.audioUrl"
                           [attr.aria-label]="
                             card.word.audioUrl
-                              ? 'Escuchar más lento'
+                              ? 'Escuchar más lento (0.7×)'
                               : 'Escuchar más lento (audio no disponible)'
                           "
-                          [attr.title]="card.word.audioUrl ? 'Escuchar lento (0.7×)' : 'Audio no disponible'"
+                          [attr.title]="
+                            card.word.audioUrl
+                              ? 'Escuchar lento a 0.7× (púlsalo de nuevo para repetir)'
+                              : 'Audio no disponible'
+                          "
                           (click)="playAudio(card.word.audioUrl, 'slow')"
                         >
                           <svg class="card__audio-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -176,6 +183,7 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
                             <path class="card__audio-wave" d="M13.3 12.1a2.4 2.4 0 1 1-2.4-2.4 3.7 3.7 0 1 0 3.7 3.7" />
                             <path class="card__audio-wave" d="M18.5 12.3c-.2-1.9.5-3.2 1.5-4.1M20 8.2v2.1M18.8 9.1l1.2-.9" />
                           </svg>
+                          <span class="card__audio-label">Lento</span>
                         </button>
                       </div>
                     </section>
@@ -744,7 +752,7 @@ export class ReviewPage implements OnInit {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private playingAudio: HTMLAudioElement | null = null;
   protected readonly session = inject(ReviewSession);
-  protected readonly audioSpeed = signal<AudioSpeed>('normal');
+  protected readonly playingSpeed = signal<AudioSpeed | null>(null);
   protected readonly gloss = computed(() => splitGloss(this.session.current()?.word.glossEn));
   protected readonly position = computed(() => {
     const total = this.session.total();
@@ -844,10 +852,11 @@ export class ReviewPage implements OnInit {
     audio.playbackRate = AUDIO_RATE[speed];
     audio.preservesPitch = true;
     this.playingAudio = audio;
-    this.audioSpeed.set(speed);
+    this.playingSpeed.set(speed);
     const release = () => {
       if (this.playingAudio === audio) {
         this.playingAudio = null;
+        this.playingSpeed.set(null);
       }
     };
     audio.addEventListener('ended', release);
@@ -855,6 +864,6 @@ export class ReviewPage implements OnInit {
     void audio
       .play()
       .then(() => this.session.markAudioPlayed())
-      .catch(() => undefined);
+      .catch(release);
   }
 }

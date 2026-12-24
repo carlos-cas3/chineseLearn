@@ -400,7 +400,9 @@ describe('ReviewPage', () => {
     expect(slow.disabled).toBe(true);
     expect(normal.getAttribute('title')).toBe('Audio no disponible');
     expect(slow.getAttribute('title')).toBe('Audio no disponible');
-    expect(normal.classList.contains('card__audio--selected')).toBe(true);
+    expect(normal.textContent?.trim()).toBe('Escuchar');
+    expect(slow.textContent?.trim()).toBe('Lento');
+    expect(normal.classList.contains('card__audio--playing')).toBe(false);
   });
 
   it('muestra botón de audio si la palabra tiene audioUrl', async () => {
@@ -416,13 +418,19 @@ describe('ReviewPage', () => {
     expect(slow).not.toBeNull();
     expect(normal?.querySelector('svg')).not.toBeNull();
     expect(slow?.querySelector('svg')).not.toBeNull();
-    expect(normal?.getAttribute('aria-pressed')).toBe('true');
-    expect(slow?.getAttribute('aria-pressed')).toBe('false');
-    expect(normal?.classList.contains('card__audio--selected')).toBe(true);
-    expect(slow?.classList.contains('card__audio--selected')).toBe(false);
+    expect(normal?.disabled).toBe(false);
+    expect(slow?.disabled).toBe(false);
+    expect(normal?.textContent?.trim()).toBe('Escuchar');
+    expect(slow?.textContent?.trim()).toBe('Lento');
+    expect(normal?.getAttribute('aria-label')).toBe('Escuchar pronunciación');
+    expect(slow?.getAttribute('aria-label')).toBe('Escuchar más lento (0.7×)');
+    expect(normal?.getAttribute('title')).toContain('repetir');
+    expect(slow?.getAttribute('title')).toContain('repetir');
+    expect(normal?.classList.contains('card__audio--playing')).toBe(false);
+    expect(slow?.classList.contains('card__audio--playing')).toBe(false);
   });
 
-  it('alterna la velocidad normal y lenta y marca el icono seleccionado', async () => {
+  it('reproduce normal o lento, marca el botón que suena y permite repetir', async () => {
     const api = new FakeReviewApi();
     api.queue = [makeCard(1, '爱', { audioUrl: 'audio/hsk1/0001.mp3' })];
     const { fixture, el } = await setup(api);
@@ -436,17 +444,21 @@ describe('ReviewPage', () => {
 
     slow.click();
     fixture.detectChanges();
-    expect(slow.getAttribute('aria-pressed')).toBe('true');
-    expect(normal.getAttribute('aria-pressed')).toBe('false');
-    expect(slow.classList.contains('card__audio--selected')).toBe(true);
-    expect(normal.classList.contains('card__audio--selected')).toBe(false);
+    expect(slow.classList.contains('card__audio--playing')).toBe(true);
+    expect(normal.classList.contains('card__audio--playing')).toBe(false);
+    expect(play).toHaveBeenCalledTimes(1);
 
     normal.click();
     fixture.detectChanges();
-    expect(normal.getAttribute('aria-pressed')).toBe('true');
-    expect(slow.getAttribute('aria-pressed')).toBe('false');
-    expect(normal.classList.contains('card__audio--selected')).toBe(true);
-    expect(slow.classList.contains('card__audio--selected')).toBe(false);
+    expect(normal.classList.contains('card__audio--playing')).toBe(true);
+    expect(slow.classList.contains('card__audio--playing')).toBe(false);
+    expect(play).toHaveBeenCalledTimes(2);
+
+    normal.click();
+    fixture.detectChanges();
+    expect(normal.classList.contains('card__audio--playing')).toBe(true);
+    expect(slow.classList.contains('card__audio--playing')).toBe(false);
+    expect(play).toHaveBeenCalledTimes(3);
 
     play.mockRestore();
     pause.mockRestore();
