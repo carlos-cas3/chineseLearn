@@ -9,13 +9,16 @@ import {
   signal,
 } from '@angular/core';
 
-export type CardActionIcon = 'flag' | 'edit' | 'delete';
+export type CardActionIcon = 'flag' | 'edit' | 'delete' | 'book';
 
 export interface CardAction {
   readonly id: string;
   readonly label: string;
   readonly icon: CardActionIcon;
   readonly disabled?: boolean;
+  /** Acción de alternancia: se anuncia como casilla de menú y muestra si está activa. */
+  readonly toggle?: boolean;
+  readonly active?: boolean;
 }
 
 /**
@@ -31,7 +34,7 @@ export interface CardAction {
     '(document:keydown.escape)': 'onEscape()',
   },
   template: `
-    <div class="actions" [class.actions--open]="open()">
+    <div class="actions" [class.actions--open]="open()" [attr.data-count]="actions().length">
       <button
         type="button"
         class="actions__trigger"
@@ -61,7 +64,9 @@ export interface CardAction {
             type="button"
             class="actions__item"
             data-testid="card-action"
-            role="menuitem"
+            [class.actions__item--active]="action.active"
+            [attr.role]="action.toggle ? 'menuitemcheckbox' : 'menuitem'"
+            [attr.aria-checked]="action.toggle ? (action.active ? 'true' : 'false') : null"
             [attr.data-action]="action.id"
             [attr.data-slot]="i"
             [attr.aria-label]="action.label"
@@ -88,6 +93,12 @@ export interface CardAction {
                   <path d="M8 6.4V4.5h4v1.9" />
                   <path d="M6.4 6.4l.6 9.2h6l.6-9.2" />
                   <path d="M8.6 9v4.1M11.4 9v4.1" />
+                </svg>
+              }
+              @case ('book') {
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M10 5.4C8.5 4.4 6.4 4.2 4.4 4.7v9.8c2-.5 4.1-.3 5.6.7 1.5-1 3.6-1.2 5.6-.7V4.7c-2-.5-4.1-.3-5.6.7Z" />
+                  <path d="M10 5.4v9.8" />
                 </svg>
               }
             }
@@ -196,6 +207,12 @@ export interface CardAction {
     .actions--open .actions__item:hover {
       background: var(--surface-2);
     }
+    .actions__item--active,
+    .actions--open .actions__item--active:hover {
+      border-color: var(--accent-ink);
+      background: #dbe8fb;
+      color: var(--accent-ink);
+    }
     .actions__item:disabled {
       opacity: 0.45;
     }
@@ -211,6 +228,22 @@ export interface CardAction {
       --tx: 0;
       --ty: 10.25rem;
     }
+    .actions__item[data-slot='3'] {
+      --tx: 0;
+      --ty: 13.5rem;
+    }
+    .actions[data-count='3'] .actions__item[data-slot='0'] {
+      --tx: 0;
+      --ty: 3.75rem;
+    }
+    .actions[data-count='3'] .actions__item[data-slot='1'] {
+      --tx: 0;
+      --ty: 7rem;
+    }
+    .actions[data-count='3'] .actions__item[data-slot='2'] {
+      --tx: 0;
+      --ty: 10.25rem;
+    }
     .actions--open .actions__item[data-slot='0'] {
       transition-delay: 0ms;
     }
@@ -220,16 +253,35 @@ export interface CardAction {
     .actions--open .actions__item[data-slot='2'] {
       transition-delay: 60ms;
     }
+    .actions--open .actions__item[data-slot='3'] {
+      transition-delay: 90ms;
+    }
     @media (min-width: 48rem) {
       .actions__item[data-slot='0'] {
+        --tx: 2.1rem;
+        --ty: -3.86rem;
+      }
+      .actions__item[data-slot='1'] {
+        --tx: 4.1rem;
+        --ty: -1.6rem;
+      }
+      .actions__item[data-slot='2'] {
+        --tx: 4.1rem;
+        --ty: 1.6rem;
+      }
+      .actions__item[data-slot='3'] {
+        --tx: 2.1rem;
+        --ty: 3.86rem;
+      }
+      .actions[data-count='3'] .actions__item[data-slot='0'] {
         --tx: 2.76rem;
         --ty: -2.76rem;
       }
-      .actions__item[data-slot='1'] {
+      .actions[data-count='3'] .actions__item[data-slot='1'] {
         --tx: 3.9rem;
         --ty: 0;
       }
-      .actions__item[data-slot='2'] {
+      .actions[data-count='3'] .actions__item[data-slot='2'] {
         --tx: 2.76rem;
         --ty: 2.76rem;
       }

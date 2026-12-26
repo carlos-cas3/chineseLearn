@@ -61,6 +61,17 @@ async function setup(api: FakeReviewApi) {
   return { fixture, el: fixture.nativeElement as HTMLElement };
 }
 
+function openDictionary(el: HTMLElement, fixture: ComponentFixture<ReviewPage>): void {
+  if (el.querySelector('[data-testid="show-answer"]')) {
+    el.querySelector<HTMLButtonElement>('[data-testid="front"]')!.click();
+    fixture.detectChanges();
+  }
+  el.querySelector<HTMLButtonElement>('[data-testid="card-actions-toggle"]')!.click();
+  fixture.detectChanges();
+  el.querySelector<HTMLButtonElement>('[data-action="dictionary"]')!.click();
+  fixture.detectChanges();
+}
+
 describe('ReviewPage', () => {
   it('muestra la barra de navegación con marca, modos y nivel HSK', async () => {
     const api = new FakeReviewApi();
@@ -109,7 +120,7 @@ describe('ReviewPage', () => {
     expect(el.querySelector('.hint-touch')).toBeNull();
   });
 
-  it('coloca el botón de acciones fuera de la tarjeta y despliega tres acciones circulares', async () => {
+  it('coloca el botón de acciones fuera de la tarjeta y muestra el diccionario solo al revelar', async () => {
     const api = new FakeReviewApi();
     api.queue = [makeCard(1, '爱')];
     const { fixture, el } = await setup(api);
@@ -118,7 +129,8 @@ describe('ReviewPage', () => {
     const actions = el.querySelector('app-card-actions')!;
     expect(actions).not.toBeNull();
     expect(card.contains(actions)).toBe(false);
-    expect(actions.previousElementSibling).toBe(card);
+    expect(card.nextElementSibling?.classList.contains('stage__dictionary')).toBe(true);
+    expect(actions.previousElementSibling?.classList.contains('stage__dictionary')).toBe(true);
     expect(actions.classList.contains('stage__actions')).toBe(true);
 
     const toggle = el.querySelector<HTMLButtonElement>('[data-testid="card-actions-toggle"]')!;
@@ -130,26 +142,54 @@ describe('ReviewPage', () => {
     const menu = el.querySelector<HTMLElement>('[data-testid="card-actions-menu"]')!;
     expect(menu.getAttribute('role')).toBe('menu');
     expect(menu.hasAttribute('inert')).toBe(true);
-    const items = Array.from(menu.querySelectorAll<HTMLButtonElement>('[data-testid="card-action"]'));
-    expect(items).toHaveLength(3);
-    expect(items.map((item) => item.getAttribute('aria-label'))).toEqual([
-      'Marcar',
-      'Editar',
-      'Eliminar',
-    ]);
-    expect(items.every((item) => item.getAttribute('role') === 'menuitem')).toBe(true);
-    expect(items.map((item) => item.getAttribute('data-slot'))).toEqual(['0', '1', '2']);
+    const items = () => Array.from(menu.querySelectorAll<HTMLButtonElement>('[data-testid="card-action"]'));
+    expect(items()).toHaveLength(3);
+    expect(items().map((item) => item.getAttribute('aria-label'))).toEqual(['Marcar', 'Editar', 'Eliminar']);
+    expect(items().every((item) => item.getAttribute('role') === 'menuitem')).toBe(true);
+    expect(items().map((item) => item.getAttribute('data-slot'))).toEqual(['0', '1', '2']);
+    expect(el.querySelector('[data-action="dictionary"]')).toBeNull();
 
     toggle.click();
     fixture.detectChanges();
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(toggle.getAttribute('aria-label')).toBe('Cerrar acciones de la tarjeta');
     expect(menu.hasAttribute('inert')).toBe(false);
+    toggle.click();
+    fixture.detectChanges();
 
-    items[0].click();
+    el.querySelector<HTMLButtonElement>('[data-testid="front"]')!.click();
+    fixture.detectChanges();
+    toggle.click();
+    fixture.detectChanges();
+    expect(items()).toHaveLength(4);
+    expect(items().map((item) => item.getAttribute('aria-label'))).toEqual([
+      'Diccionario',
+      'Marcar',
+      'Editar',
+      'Eliminar',
+    ]);
+    expect(items().map((item) => item.getAttribute('role'))).toEqual([
+      'menuitemcheckbox',
+      'menuitem',
+      'menuitem',
+      'menuitem',
+    ]);
+    expect(items()[0].getAttribute('aria-checked')).toBe('false');
+    expect(items()[0].getAttribute('data-action')).toBe('dictionary');
+    expect(items()[0].querySelector('svg')).not.toBeNull();
+    expect(items().map((item) => item.getAttribute('data-slot'))).toEqual(['0', '1', '2', '3']);
+    expect(el.querySelector('.actions')?.getAttribute('data-count')).toBe('4');
+
+    items()[0].click();
     fixture.detectChanges();
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(menu.hasAttribute('inert')).toBe(true);
+
+    toggle.click();
+    fixture.detectChanges();
+    const book = el.querySelector<HTMLButtonElement>('[data-action="dictionary"]')!;
+    expect(book.getAttribute('aria-checked')).toBe('true');
+    expect(book.classList.contains('actions__item--active')).toBe(true);
   });
 
   it('cierra el menú de acciones con Escape o al pulsar fuera', async () => {
@@ -224,12 +264,13 @@ describe('ReviewPage', () => {
     expect(article.querySelector('.card__back')?.tagName).toBe('SECTION');
     expect(article.querySelector('.ratings')?.tagName).toBe('DIV');
     expect(article.querySelector('.ratings')?.getAttribute('role')).toBe('group');
-    expect(main.querySelector('aside.dictionary-slot')?.getAttribute('aria-label')).toBe('Diccionario');
+    expect(main.querySelector('aside.dictionary-card')?.getAttribute('aria-label')).toBe('Diccionario');
+    expect(main.querySelector('[data-testid="dictionary-panel"]')?.hasAttribute('inert')).toBe(true);
 
     el.querySelector<HTMLButtonElement>('[data-testid="front"]')!.click();
     fixture.detectChanges();
     expect(article.querySelector('.card__gloss-main')?.getAttribute('lang')).toBe('en');
-    expect(main.querySelector('.dictionary__senses')?.getAttribute('lang')).toBe('en');
+    expect(main.querySelector('.dictionary-card__senses')?.getAttribute('lang')).toBe('en');
 
     el.querySelector<HTMLButtonElement>('[data-testid="drawer-toggle"]')!.click();
     fixture.detectChanges();
@@ -352,8 +393,9 @@ describe('ReviewPage', () => {
     expect(show.closest('.card__reveal')).toBeNull();
     expect(card.querySelector('.card__body > .card__show')).toBe(show);
     expect(card.querySelector('.card__body > .card__reveal')).toBe(reveal);
-    expect(el.querySelector('[data-testid="dictionary"]')).toBeNull();
-    expect(el.querySelector('.dictionary-slot')).not.toBeNull();
+    expect(el.querySelector('[data-testid="dictionary-panel"]')?.hasAttribute('inert')).toBe(true);
+    expect(el.querySelector('[data-testid="dictionary-panel"]')?.getAttribute('aria-hidden')).toBe('true');
+    expect(el.querySelector('.stage')?.classList.contains('stage--split')).toBe(false);
   });
 
   it('al tocar el frente revela pinyin, glosa y los cuatro botones', async () => {
@@ -427,8 +469,9 @@ describe('ReviewPage', () => {
     expect(el.querySelector('.card__hanzi')?.textContent).toBe('八');
     expect(el.querySelector('.card__reveal')?.getAttribute('aria-hidden')).toBe('true');
     expect(el.querySelector('.card__reveal')?.hasAttribute('inert')).toBe(true);
-    expect(el.querySelector('[data-testid="dictionary"]')).toBeNull();
-    expect(el.querySelector('.dictionary-slot')).not.toBeNull();
+    expect(el.querySelector('[data-testid="dictionary-panel"]')?.hasAttribute('inert')).toBe(true);
+    expect(el.querySelector('[data-testid="dictionary-panel"]')?.getAttribute('aria-hidden')).toBe('true');
+    expect(el.querySelector('.stage')?.classList.contains('stage--split')).toBe(false);
     expect(el.querySelector('.drawer__handle')?.getAttribute('aria-label')).toContain('Quedan 1');
     expect(el.querySelector('.drawer__handle')?.getAttribute('aria-label')).toContain('100%');
     expect(el.querySelector('.drawer__dock-count')?.textContent?.trim()).toBe('Quedan 1');
@@ -569,10 +612,11 @@ describe('ReviewPage', () => {
     expect(card.querySelector('[data-testid="gloss-alt"]')?.textContent).toBe('much · more');
     expect(card.textContent).not.toContain('poly-');
 
+    openDictionary(el, fixture);
     const dictionary = el.querySelector('[data-testid="dictionary"]')!;
     expect(dictionary.closest('article')).toBeNull();
-    expect(dictionary.querySelector('summary')?.textContent).toContain('todas las acepciones (10)');
     expect(dictionary.querySelectorAll('li')).toHaveLength(10);
+    expect(dictionary.querySelector('.dictionary-card__count')?.textContent).toContain('10 acepciones');
     expect(dictionary.textContent).toContain('poly-');
   });
 
@@ -582,14 +626,120 @@ describe('ReviewPage', () => {
       makeCard(1, '爸爸', { pinyinToned: 'bàba', glossEn: '(coll.) father; dad (CL:位[wei4])' }),
     ];
     const { fixture, el } = await setup(api);
-    el.querySelector<HTMLButtonElement>('[data-testid="front"]')!.click();
-    fixture.detectChanges();
 
+    openDictionary(el, fixture);
     const card = el.querySelector('article.card')!;
     expect(card.textContent).not.toContain('CL:');
     expect(card.querySelector('[data-testid="gloss-alt"]')?.textContent).toBe('dad');
     const dictionary = el.querySelector('[data-testid="dictionary"]')!;
-    expect(dictionary.querySelector('.dictionary__classifier')?.textContent).toContain('位[wei4]');
+    expect(dictionary.querySelector('.dictionary-card__classifier')?.textContent).toContain('位[wei4]');
+  });
+
+  it('abre el diccionario con la acción del libro: la tarjeta pasa a dos columnas y el panel se muestra', async () => {
+    const api = new FakeReviewApi();
+    api.queue = [makeCard(1, '爱')];
+    const { fixture, el } = await setup(api);
+
+    const body = el.querySelector('.review__body')!;
+    const stage = el.querySelector('.stage')!;
+    const card = el.querySelector('article.card')!;
+    const actions = el.querySelector('app-card-actions')!;
+    const panel = el.querySelector<HTMLElement>('[data-testid="dictionary-panel"]')!;
+    expect(stage.classList.contains('stage--split')).toBe(false);
+    expect(body.classList.contains('review__body--split')).toBe(false);
+    expect(panel.hasAttribute('inert')).toBe(true);
+    expect(panel.getAttribute('aria-hidden')).toBe('true');
+    expect(card.nextElementSibling).toBe(panel);
+    expect(panel.nextElementSibling).toBe(actions);
+
+    const toggle = el.querySelector<HTMLButtonElement>('[data-testid="card-actions-toggle"]')!;
+    toggle.click();
+    fixture.detectChanges();
+    expect(Array.from(el.querySelectorAll('[data-testid="card-action"]')).map((item) => item.getAttribute('aria-label'))).toEqual([
+      'Marcar',
+      'Editar',
+      'Eliminar',
+    ]);
+    expect(el.querySelector('[data-action="dictionary"]')).toBeNull();
+    toggle.click();
+    fixture.detectChanges();
+
+    openDictionary(el, fixture);
+
+    expect(stage.classList.contains('stage--split')).toBe(true);
+    expect(body.classList.contains('review__body--split')).toBe(true);
+    expect(panel.hasAttribute('inert')).toBe(false);
+    expect(panel.hasAttribute('aria-hidden')).toBe(false);
+    expect(el.querySelector('.card__reveal')?.hasAttribute('aria-hidden')).toBe(false);
+    expect(el.querySelector('[data-testid="dictionary"]')?.querySelectorAll('li')).toHaveLength(1);
+    expect(el.querySelector('[data-testid="card-actions-menu"]')?.hasAttribute('inert')).toBe(true);
+
+    el.querySelector<HTMLButtonElement>('[data-testid="card-actions-toggle"]')!.click();
+    fixture.detectChanges();
+    const book = el.querySelector<HTMLButtonElement>('[data-action="dictionary"]')!;
+    expect(book.getAttribute('aria-checked')).toBe('true');
+    book.click();
+    fixture.detectChanges();
+
+    expect(stage.classList.contains('stage--split')).toBe(false);
+    expect(body.classList.contains('review__body--split')).toBe(false);
+    expect(panel.hasAttribute('inert')).toBe(true);
+    expect(panel.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('cierra el diccionario con su botón, con Escape y al pasar a la siguiente tarjeta', async () => {
+    const api = new FakeReviewApi();
+    api.queue = [makeCard(1, '爱'), makeCard(2, '八', { pinyinToned: 'bā', glossEn: 'eight' })];
+    const { fixture, el } = await setup(api);
+
+    openDictionary(el, fixture);
+    expect(el.querySelector('.stage')?.classList.contains('stage--split')).toBe(true);
+    const scrim = el.querySelector<HTMLElement>('[data-testid="dictionary-scrim"]')!;
+    expect(scrim).not.toBeNull();
+    scrim.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.stage')?.classList.contains('stage--split')).toBe(false);
+    expect(el.querySelector('[data-testid="dictionary-scrim"]')).toBeNull();
+    expect(el.querySelector('[data-testid="dictionary-panel"]')?.hasAttribute('inert')).toBe(true);
+
+    openDictionary(el, fixture);
+    el.querySelector<HTMLButtonElement>('[data-testid="dictionary-close"]')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.stage')?.classList.contains('stage--split')).toBe(false);
+    expect(el.querySelector('[data-testid="dictionary-panel"]')?.hasAttribute('inert')).toBe(true);
+    expect(document.activeElement).toBe(el.querySelector('[data-testid="card-actions-toggle"]'));
+
+    openDictionary(el, fixture);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(el.querySelector('.stage')?.classList.contains('stage--split')).toBe(false);
+
+    openDictionary(el, fixture);
+    el.querySelector<HTMLButtonElement>('[data-rating="3"]')!.click();
+    await settle(fixture);
+    expect(el.querySelector('.card__hanzi')?.textContent).toBe('八');
+    expect(el.querySelector('.stage')?.classList.contains('stage--split')).toBe(false);
+    expect(el.querySelector('[data-testid="dictionary-panel"]')?.hasAttribute('inert')).toBe(true);
+    expect(el.querySelector('[data-action="dictionary"]')).toBeNull();
+  });
+
+  it('deshabilita la acción del diccionario si la palabra no tiene glosa', async () => {
+    const api = new FakeReviewApi();
+    api.queue = [makeCard(1, '爱', { glossEn: null })];
+    const { fixture, el } = await setup(api);
+
+    el.querySelector<HTMLButtonElement>('[data-testid="front"]')!.click();
+    fixture.detectChanges();
+    el.querySelector<HTMLButtonElement>('[data-testid="card-actions-toggle"]')!.click();
+    fixture.detectChanges();
+    const book = el.querySelector<HTMLButtonElement>('[data-action="dictionary"]')!;
+    expect(book.disabled).toBe(true);
+    expect(book.getAttribute('aria-checked')).toBe('false');
+
+    book.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.stage')?.classList.contains('stage--split')).toBe(false);
+    expect(el.querySelector('[data-testid="dictionary"]')).toBeNull();
   });
 });
 

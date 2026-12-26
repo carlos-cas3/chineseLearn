@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { Rating } from '../../core/domain/models';
 import { ReviewSession } from '../../application/review-session';
 import { CardAction, CardActions } from './card-actions';
@@ -93,18 +93,27 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     </header>
 
     <main class="review" id="repaso">
-      <div class="review__body">
+      <div class="review__body" [class.review__body--split]="dictionaryOpen()">
         <h1 class="sr-only">Repaso de vocabulario HSK 1</h1>
 
         @if (session.errorMessage(); as message) {
           <p class="review__error" role="alert">{{ message }}</p>
         }
 
+        @if (dictionaryOpen()) {
+          <div
+            class="dictionary-scrim"
+            data-testid="dictionary-scrim"
+            aria-hidden="true"
+            (click)="closeDictionary()"
+          ></div>
+        }
+
         @if (session.isLoading()) {
           <p class="review__hint" role="status">Cargando tarjetas…</p>
         } @else if (session.current(); as card) {
           <section class="session" aria-label="Sesión de repaso">
-            <div class="stage">
+            <div class="stage" [class.stage--split]="dictionaryOpen()">
               <article
                 class="card"
                 [attr.aria-label]="'Tarjeta: ' + card.word.hanzi"
@@ -228,29 +237,52 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
                 </div>
               </article>
 
+              <div
+                class="stage__dictionary"
+                data-testid="dictionary-panel"
+                [attr.inert]="dictionaryOpen() ? null : ''"
+                [attr.aria-hidden]="dictionaryOpen() ? null : 'true'"
+              >
+                @if (gloss(); as g) {
+                  <aside class="dictionary-card" data-testid="dictionary" aria-label="Diccionario">
+                    <span class="dictionary-card__grabber" aria-hidden="true"></span>
+                    <header class="dictionary-card__head">
+                      <div class="dictionary-card__ident">
+                        <p class="dictionary-card__eyebrow">Diccionario</p>
+                        <p class="dictionary-card__count">
+                          {{ g.all.length }} {{ g.all.length === 1 ? 'acepción' : 'acepciones' }}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        class="dictionary-card__close"
+                        data-testid="dictionary-close"
+                        aria-label="Cerrar diccionario"
+                        title="Cerrar diccionario"
+                        (click)="closeDictionary()"
+                      >
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    </header>
+                    <ol class="dictionary-card__senses" lang="en">
+                      @for (sense of g.all; track $index) {
+                        <li>{{ sense }}</li>
+                      }
+                    </ol>
+                    @if (g.classifiers.length) {
+                      <p class="dictionary-card__classifier">Clasificador: {{ g.classifiers.join(' · ') }}</p>
+                    }
+                  </aside>
+                }
+              </div>
+
+
               <app-card-actions
                 class="stage__actions"
-                [actions]="cardActions"
+                [actions]="cardActions()"
                 [cardId]="card.cardId"
+                (actionSelected)="onCardAction($event)"
               />
-
-              @if (gloss(); as g) {
-                <aside class="dictionary-slot" aria-label="Diccionario">
-                  @if (session.isRevealed()) {
-                    <details class="dictionary" data-testid="dictionary">
-                      <summary>Diccionario · todas las acepciones ({{ g.all.length }})</summary>
-                      <ol class="dictionary__senses" lang="en">
-                        @for (sense of g.all; track $index) {
-                          <li>{{ sense }}</li>
-                        }
-                      </ol>
-                      @if (g.classifiers.length) {
-                        <p class="dictionary__classifier">Clasificador: {{ g.classifiers.join(' · ') }}</p>
-                      }
-                    </details>
-                  }
-                </aside>
-              }
             </div>
           </section>
         } @else {
@@ -457,8 +489,12 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
     .card__reveal:not([aria-hidden]) .ratings {
       animation: reveal 220ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
     }
-    .dictionary-slot {
-      min-height: 1.61rem;
+    .dictionary-slot,
+    .stage__dictionary {
+      min-width: 0;
+    }
+    .stage:not(.stage--split) > .stage__dictionary {
+      display: none;
     }
     .card__front:disabled {
       color: var(--ink-3);
@@ -492,45 +528,6 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       margin: 0;
       font-size: 0.95rem;
       line-height: 1.45;
-      color: var(--ink-2);
-      text-align: center;
-    }
-    .dictionary {
-      font-size: 0.88rem;
-      color: var(--ink-2);
-      text-align: center;
-      animation: reveal 220ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
-    }
-    .dictionary summary {
-      display: inline-block;
-      padding: 0.18rem 0.8rem;
-      border: 1px solid var(--line-2);
-      border-radius: 99rem;
-      background: rgb(255 255 255 / 88%);
-      list-style: none;
-      cursor: pointer;
-      color: var(--accent-ink);
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
-    .dictionary summary::-webkit-details-marker {
-      display: none;
-    }
-    .dictionary__senses {
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-      margin: 0.55rem 0 0;
-      padding-left: 1.25rem;
-      line-height: 1.45;
-      text-align: left;
-    }
-    .dictionary__senses li::marker {
-      color: var(--ink-3);
-    }
-    .dictionary__classifier {
-      margin: 0.4rem 0 0;
-      font-size: 0.8rem;
       color: var(--ink-2);
       text-align: center;
     }
@@ -672,9 +669,6 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
         padding: 0.9rem 0.6rem;
         font-size: 1rem;
       }
-      .dictionary {
-        font-size: 0.98rem;
-      }
       .review__hint {
         font-size: 0.98rem;
       }
@@ -684,6 +678,55 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       }
       .empty {
         padding: 3rem 2.5rem;
+      }
+    }
+    @media (min-width: 64rem) {
+      .review__body {
+        transition: max-width 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .review__body--split {
+        max-width: 67rem;
+      }
+      .stage {
+        grid-template-columns: minmax(0, 1fr) 0rem auto;
+        column-gap: 0;
+        transition: grid-template-columns 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .stage--split {
+        grid-template-columns: minmax(0, 1fr) 23rem auto;
+      }
+      .stage > .stage__dictionary,
+      .stage:not(.stage--split) > .stage__dictionary {
+        grid-column: 2;
+        grid-row: 1;
+        display: block;
+        align-self: stretch;
+        overflow: hidden;
+      }
+      .stage--split > .stage__dictionary {
+        padding-left: 1rem;
+      }
+      .stage > .card {
+        grid-column: 1;
+        grid-row: 1;
+      }
+      .stage > .stage__actions {
+        grid-column: 3;
+        grid-row: 1;
+        margin-left: 1rem;
+      }
+      .stage__dictionary > .dictionary-card {
+        width: 22rem;
+        animation: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .stage,
+      .review__body {
+        transition: none;
+      }
+      .dictionary-card {
+        animation: none;
       }
     }
     @media (max-width: 30rem) {
@@ -766,6 +809,7 @@ export class ReviewPage implements OnInit {
   private playingAudio: HTMLAudioElement | null = null;
   protected readonly session = inject(ReviewSession);
   protected readonly playingSpeed = signal<AudioSpeed | null>(null);
+  protected readonly dictionaryOpen = signal(false);
   protected readonly gloss = computed(() => splitGloss(this.session.current()?.word.glossEn));
   protected readonly position = computed(() => {
     const total = this.session.total();
@@ -779,12 +823,36 @@ export class ReviewPage implements OnInit {
     { rating: 4, label: 'Fácil' },
   ];
 
-  /** Acciones de muestra para probar el despliegue circular; se cablearán después. */
-  protected readonly cardActions: readonly CardAction[] = [
-    { id: 'mark', label: 'Marcar', icon: 'flag' },
-    { id: 'edit', label: 'Editar', icon: 'edit' },
-    { id: 'delete', label: 'Eliminar', icon: 'delete' },
-  ];
+  /** La acción del libro abre el diccionario; marcar, editar y eliminar son de muestra. */
+  protected readonly cardActions = computed<readonly CardAction[]>(() => {
+    const actions: CardAction[] = [];
+    if (this.session.isRevealed()) {
+      actions.push({
+        id: 'dictionary',
+        label: 'Diccionario',
+        icon: 'book',
+        toggle: true,
+        active: this.dictionaryOpen(),
+        disabled: !this.gloss(),
+      });
+    }
+    actions.push(
+      { id: 'mark', label: 'Marcar', icon: 'flag' },
+      { id: 'edit', label: 'Editar', icon: 'edit' },
+      { id: 'delete', label: 'Eliminar', icon: 'delete' },
+    );
+    return actions;
+  });
+
+  constructor() {
+    effect(() => {
+      // Cada tarjeta (y la sesión vacía) vuelven al estado de una columna.
+      void this.session.current();
+      if (!this.session.isRevealed()) {
+        this.dictionaryOpen.set(false);
+      }
+    });
+  }
 
   ngOnInit(): void {
     if (!this.session.current() && !this.session.isLoading()) {
@@ -794,6 +862,18 @@ export class ReviewPage implements OnInit {
 
   protected reveal(): void {
     this.session.reveal();
+  }
+
+  protected onCardAction(action: CardAction): void {
+    if (action.id !== 'dictionary' || !this.gloss()) {
+      return;
+    }
+    this.dictionaryOpen.update((open) => !open);
+  }
+
+  protected closeDictionary(): void {
+    this.dictionaryOpen.set(false);
+    this.host.nativeElement.querySelector<HTMLButtonElement>('.actions__trigger')?.focus();
   }
 
   protected onKeydown(event: KeyboardEvent): void {
@@ -807,6 +887,10 @@ export class ReviewPage implements OnInit {
     const target = event.target instanceof Element ? event.target : null;
     const interactive = target?.closest('button, a, input, select, textarea, summary') ?? null;
     const key = event.key;
+    if (key === 'Escape') {
+      this.dictionaryOpen.set(false);
+      return;
+    }
     if (!this.session.isRevealed()) {
       if ((key === ' ' || key === 'Enter') && !interactive) {
         event.preventDefault();
@@ -853,6 +937,7 @@ export class ReviewPage implements OnInit {
   }
 
   protected reload(): void {
+    this.dictionaryOpen.set(false);
     void this.session.load();
   }
 
