@@ -74,9 +74,10 @@
   grid-row: 1;
 }
 
-.stage > .dictionary-slot {
+.stage > .stage__dictionary {
   grid-column: 1;
   grid-row: 2;
+  min-width: 0;
 }
 
 html,
@@ -171,8 +172,7 @@ summary:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .card__back,
-  .ratings,
-  .dictionary {
+  .ratings {
     animation: none;
   }
   .card__front,
@@ -326,6 +326,179 @@ summary:focus-visible {
   .card__audio,
   .card__audio-icon {
     transition: none;
+    animation: none;
+  }
+}
+
+/* Diccionario: tarjeta lateral de acepciones */
+.dictionary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  height: 100%;
+  padding: 1.35rem 1.35rem 1.45rem;
+  border: 1px solid var(--line-2);
+  border-radius: 1.35rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: dictionary-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.dictionary-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.dictionary-card__ident {
+  min-width: 0;
+}
+.dictionary-card__eyebrow {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.dictionary-card__count {
+  margin: 0.2rem 0 0;
+  font-size: 0.78rem;
+  color: var(--ink-3);
+}
+.dictionary-card__close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.dictionary-card__close:hover {
+  background: var(--bg-accent);
+}
+.dictionary-card__senses {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  margin: 0;
+  padding-left: 1.35rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.dictionary-card__senses li::marker {
+  color: var(--ink-3);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.dictionary-card__senses li:first-child {
+  font-weight: 650;
+}
+.dictionary-card__classifier {
+  margin: auto 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.82rem;
+  color: var(--ink-2);
+}
+@keyframes dictionary-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.dictionary-card {
+  padding: 1.5rem 1.5rem 1.6rem;
+}
+.dictionary-card__senses {
+  font-size: 1rem;
+}
+.dictionary-card__grabber {
+  display: none;
+}
+
+/* Diccionario en móvil y tableta: hoja inferior con fondo atenuado */
+.dictionary-scrim {
+  display: none;
+}
+@media (max-width: 63.99rem) {
+  .dictionary-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    background: rgb(35 16 26 / 32%);
+    animation: dictionary-scrim-in 160ms ease-out both;
+  }
+  .stage > .stage__dictionary {
+    display: none;
+  }
+  .stage--split > .stage__dictionary {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: block;
+    max-height: min(78vh, 34rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    animation: dictionary-sheet-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .stage--split > .stage__dictionary > .dictionary-card {
+    width: auto;
+    height: auto;
+    min-height: 0;
+    gap: 0.75rem;
+    padding: 0.6rem 1.1rem calc(1rem + env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid var(--line-2);
+    border-radius: 1.35rem 1.35rem 0 0;
+    box-shadow: 0 -22px 48px -28px rgb(45 20 30 / 55%);
+    animation: none;
+  }
+  .dictionary-card__grabber {
+    display: block;
+    flex: none;
+    width: 2.4rem;
+    height: 0.26rem;
+    margin: 0 auto -0.15rem;
+    border-radius: 99rem;
+    background: var(--line-2);
+  }
+  .dictionary-card__classifier {
+    margin-top: 0.25rem;
+  }
+}
+@keyframes dictionary-scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dictionary-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dictionary-scrim,
+  .stage--split > .stage__dictionary {
     animation: none;
   }
 }
