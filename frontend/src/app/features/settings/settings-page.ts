@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import {
   NEW_CARDS_PER_DAY_MAX,
   NEW_CARDS_PER_DAY_MIN,
@@ -53,23 +61,40 @@ import { Topbar } from '../../shared/topbar';
               >
                 +
               </button>
+              <button
+                type="button"
+                class="pref-card__toggle"
+                data-testid="pref-custom-toggle"
+                aria-controls="pref-custom-panel"
+                [attr.aria-expanded]="customOpen()"
+                [attr.aria-label]="customOpen() ? 'Ocultar número personalizado' : 'Mostrar número personalizado'"
+                [attr.title]="customOpen() ? 'Ocultar personalizado' : 'Personalizar'"
+                (click)="toggleCustom()"
+              >
+                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                  <path d="M5 7.5l5 5 5-5" />
+                </svg>
+              </button>
             </div>
-            <div class="pref-card__custom">
-              <label class="pref-card__custom-label" for="pref-custom-input">Personalizado</label>
-              <input
-                id="pref-custom-input"
-                class="pref-card__input"
-                data-testid="pref-input"
-                type="text"
-                inputmode="numeric"
-                pattern="[0-9]*"
-                autocomplete="off"
-                maxlength="2"
-                [value]="prefs.newCardsPerDay()"
-                (change)="onCustom($event)"
-                (keydown.enter)="onCustom($event)"
-              />
-            </div>
+            @if (customOpen()) {
+              <div class="pref-card__custom" id="pref-custom-panel" data-testid="pref-custom-panel">
+                <label class="pref-card__custom-label" for="pref-custom-input">Personalizado</label>
+                <input
+                  #customInput
+                  id="pref-custom-input"
+                  class="pref-card__input"
+                  data-testid="pref-input"
+                  type="text"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  autocomplete="off"
+                  maxlength="2"
+                  [value]="prefs.newCardsPerDay()"
+                  (change)="onCustom($event)"
+                  (keydown.enter)="onCustom($event)"
+                />
+              </div>
+            }
           </article>
         </section>
       </div>
@@ -171,6 +196,49 @@ import { Topbar } from '../../shared/topbar';
       margin-top: 0.9rem;
       padding-top: 0.9rem;
       border-top: 1px solid var(--line);
+      animation: pref-custom-in 160ms ease-out both;
+    }
+    .pref-card__toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      margin-left: auto;
+      border: 1px solid var(--line-2);
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--ink-2);
+    }
+    .pref-card__toggle:hover {
+      background: var(--surface-2);
+    }
+    .pref-card__toggle svg {
+      width: 1.05rem;
+      height: 1.05rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 180ms ease;
+    }
+    .pref-card__toggle[aria-expanded='true'] svg {
+      transform: rotate(180deg);
+    }
+    @keyframes pref-custom-in {
+      from {
+        opacity: 0;
+        transform: translateY(-0.25rem);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pref-card__custom {
+        animation: none;
+      }
+      .pref-card__toggle svg {
+        transition: none;
+      }
     }
     .pref-card__custom-label {
       font-size: 0.84rem;
@@ -228,6 +296,21 @@ export class SettingsPage {
   protected readonly prefs = inject(PreferencesStore);
   protected readonly min = NEW_CARDS_PER_DAY_MIN;
   protected readonly max = NEW_CARDS_PER_DAY_MAX;
+  protected readonly customOpen = signal(false);
+  private readonly customInput = viewChild<ElementRef<HTMLInputElement>>('customInput');
+
+  constructor() {
+    effect(() => {
+      const input = this.customInput();
+      if (this.customOpen() && input) {
+        input.nativeElement.focus();
+      }
+    });
+  }
+
+  protected toggleCustom(): void {
+    this.customOpen.update((open) => !open);
+  }
 
   protected step(delta: 1 | -1): void {
     this.prefs.setNewCardsPerDay(this.prefs.newCardsPerDay() + delta * NEW_CARDS_PER_DAY_STEP);
