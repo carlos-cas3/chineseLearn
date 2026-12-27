@@ -3,6 +3,7 @@ import { Rating } from '../../core/domain/models';
 import { ReviewSession } from '../../application/review-session';
 import { CardAction, CardActions } from './card-actions';
 import { SessionDrawer } from './session-drawer';
+import { Topbar } from '../../shared/topbar';
 
 interface RatingOption {
   readonly rating: Rating;
@@ -65,32 +66,12 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
 @Component({
   selector: 'app-review-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SessionDrawer, CardActions],
+  imports: [SessionDrawer, CardActions, Topbar],
   host: { '(document:keydown)': 'onKeydown($event)' },
   template: `
     <a class="skip-link" href="#repaso">Saltar al repaso</a>
 
-    <header class="navbar">
-      <div class="navbar__inner">
-        <p class="navbar__brand">chinese<span>Learn</span></p>
-        <nav class="navbar__modes" aria-label="Modos de estudio">
-          <span class="mode mode--active" aria-current="page">Repaso</span>
-          <button
-            type="button"
-            class="mode"
-            disabled
-            title="Producción: próximamente (fase 2)"
-            aria-label="Producción (próximamente)"
-          >
-            Producción<span class="mode__tag" aria-hidden="true">pronto</span>
-          </button>
-        </nav>
-        <dl class="navbar__level">
-          <dt class="navbar__level-label">Nivel</dt>
-          <dd class="navbar__level-value">HSK 1</dd>
-        </dl>
-      </div>
-    </header>
+    <app-topbar />
 
     <main class="review" id="repaso">
       <div class="review__body" [class.review__body--split]="dictionaryOpen()">
@@ -324,93 +305,6 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
       display: flex;
       flex-direction: column;
     }
-    .navbar {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      border-bottom: 1px solid #25406e;
-      background: #345995;
-      color: #ffffff;
-    }
-    .navbar__inner {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-      align-items: center;
-      gap: 0.5rem;
-      width: 100%;
-      max-width: 72rem;
-      margin: 0 auto;
-      padding: calc(0.85rem + env(safe-area-inset-top)) 1.25rem 0.85rem;
-    }
-    .navbar__brand {
-      justify-self: start;
-      margin: 0;
-      font-size: 1.02rem;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      white-space: nowrap;
-    }
-    .navbar__brand span {
-      color: #ffd966;
-    }
-    .navbar__modes {
-      justify-self: center;
-      display: flex;
-      align-items: center;
-      gap: 0.15rem;
-      padding: 0.18rem;
-      border: 1px solid rgb(255 255 255 / 28%);
-      border-radius: 99rem;
-      background: rgb(0 0 0 / 22%);
-    }
-    .mode {
-      padding: 0.34rem 0.64rem;
-      border-radius: 99rem;
-      color: rgb(255 255 255 / 90%);
-      font-size: 0.78rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    .mode--active {
-      background: var(--surface);
-      color: var(--accent-ink);
-      box-shadow: 0 1px 4px rgb(10 20 40 / 25%);
-    }
-    .mode:disabled {
-      color: rgb(255 255 255 / 85%);
-    }
-    .navbar button:focus-visible {
-      outline-color: #ffffff;
-    }
-    .mode__tag {
-      margin-left: 0.3rem;
-      font-size: 0.6rem;
-      font-weight: 650;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: rgb(255 255 255 / 82%);
-    }
-    .navbar__level {
-      justify-self: end;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      margin: 0;
-      line-height: 1.05;
-      white-space: nowrap;
-    }
-    .navbar__level-label {
-      font-size: 0.58rem;
-      font-weight: 650;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: rgb(255 255 255 / 80%);
-    }
-    .navbar__level-value {
-      margin: 0;
-      font-size: 0.92rem;
-      font-weight: 700;
-    }
     .review__body {
       flex: 1;
       display: flex;
@@ -617,30 +511,6 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
           radial-gradient(60rem 32rem at 50% -12%, #ffffff, transparent 70%),
           var(--bg);
       }
-      .navbar__inner {
-        gap: 1rem;
-        padding: 1rem clamp(1.5rem, 4vw, 3rem);
-      }
-      .navbar__brand {
-        font-size: 1.16rem;
-      }
-      .navbar__modes {
-        gap: 0.2rem;
-        padding: 0.22rem;
-      }
-      .mode {
-        padding: 0.45rem 0.9rem;
-        font-size: 0.88rem;
-      }
-      .mode__tag {
-        font-size: 0.62rem;
-      }
-      .navbar__level-label {
-        font-size: 0.62rem;
-      }
-      .navbar__level-value {
-        font-size: 1.04rem;
-      }
       .review__body {
         max-width: 44rem;
         gap: 1.25rem;
@@ -729,77 +599,9 @@ export function splitGloss(gloss: string | null | undefined): GlossView | null {
         animation: none;
       }
     }
-    @media (max-width: 30rem) {
-      .mode__tag {
-        display: none;
-      }
-    }
-    @media (max-width: 26.5rem) {
-      .navbar__inner {
-        gap: 0.35rem;
-      }
-      .navbar__brand {
-        font-size: 0.92rem;
-        letter-spacing: -0.02em;
-      }
-      .mode {
-        padding: 0.32rem 0.48rem;
-        font-size: 0.72rem;
-      }
-      .navbar__level-label {
-        font-size: 0.55rem;
-      }
-      .navbar__level-value {
-        font-size: 0.86rem;
-      }
-    }
     @media (max-width: 23rem) {
       .review__body {
         padding-inline: 0.65rem;
-      }
-      .navbar__inner {
-        gap: 0.3rem;
-        padding-inline: 0.65rem;
-      }
-      .navbar__brand {
-        font-size: 0.88rem;
-      }
-      .mode {
-        padding-inline: 0.42rem;
-        font-size: 0.7rem;
-      }
-      .navbar__level-value {
-        font-size: 0.82rem;
-      }
-    }
-    @media (max-width: 21rem) {
-      .navbar__inner {
-        gap: 0.22rem;
-      }
-      .navbar__brand {
-        font-size: 0.82rem;
-      }
-      .mode {
-        padding-inline: 0.34rem;
-        font-size: 0.66rem;
-      }
-      .navbar__level-label {
-        display: none;
-      }
-    }
-    @media (max-width: 18rem) {
-      .navbar__inner {
-        gap: 0.16rem;
-      }
-      .navbar__brand {
-        font-size: 0.76rem;
-      }
-      .mode {
-        padding-inline: 0.28rem;
-        font-size: 0.62rem;
-      }
-      .navbar__level-value {
-        font-size: 0.78rem;
       }
     }
   `,
@@ -881,7 +683,11 @@ export class ReviewPage implements OnInit {
       return;
     }
     const host = this.host.nativeElement;
-    if (host.querySelector('.drawer') || !this.session.current() || this.session.isLoading()) {
+    if (
+      host.querySelector('.drawer') ||
+      !this.session.current() ||
+      this.session.isLoading()
+    ) {
       return;
     }
     const target = event.target instanceof Element ? event.target : null;
