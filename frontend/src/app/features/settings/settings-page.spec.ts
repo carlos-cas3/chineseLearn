@@ -73,14 +73,51 @@ describe('SettingsPage', () => {
     expect(card.querySelector('.pref-card__hint')).toBeNull();
     const value = card.querySelector<HTMLOutputElement>('[data-testid="pref-value"]')!;
     expect(value.textContent?.trim()).toBe(String(NEW_CARDS_PER_DAY_DEFAULT));
-    const input = card.querySelector<HTMLInputElement>('[data-testid="pref-input"]')!;
+    const input = card.querySelector<HTMLInputElement>('[data-testid="pref-input"]');
+    expect(input).toBeNull();
+    const toggle = card.querySelector<HTMLButtonElement>('[data-testid="pref-custom-toggle"]')!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-controls')).toBe('pref-custom-panel');
+    expect(toggle.getAttribute('aria-label')).toBe('Mostrar número personalizado');
+    expect(toggle.getAttribute('title')).toBe('Personalizar');
+    expect(toggle.querySelector('svg')).not.toBeNull();
+    expect(card.querySelector('[data-testid="pref-custom-panel"]')).toBeNull();
+    expect(card.querySelector('[data-testid="pref-dec"]')?.getAttribute('aria-label')).toBe('Quitar 5 palabras');
+    expect(card.querySelector('[data-testid="pref-inc"]')?.getAttribute('aria-label')).toBe('Añadir 5 palabras');
+  });
+
+  it('despliega y retrae el campo personalizado con el botón de la fila', async () => {
+    localStorage.removeItem(NEW_CARDS_PER_DAY_KEY);
+    const { fixture, el } = await setup();
+    const toggle = el.querySelector<HTMLButtonElement>('[data-testid="pref-custom-toggle"]')!;
+
+    expect(el.querySelector('[data-testid="pref-custom-panel"]')).toBeNull();
+
+    toggle.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(toggle.getAttribute('aria-label')).toBe('Ocultar número personalizado');
+    expect(toggle.getAttribute('title')).toBe('Ocultar personalizado');
+    const panel = el.querySelector('[data-testid="pref-custom-panel"]')!;
+    expect(panel.id).toBe('pref-custom-panel');
+    expect(panel.querySelector('label')?.textContent?.trim()).toBe('Personalizado');
+    const input = panel.querySelector<HTMLInputElement>('[data-testid="pref-input"]')!;
     expect(input.value).toBe(String(NEW_CARDS_PER_DAY_DEFAULT));
     expect(input.type).toBe('text');
     expect(input.getAttribute('inputmode')).toBe('numeric');
-    const label = card.querySelector('label[for="pref-custom-input"]')!;
-    expect(label.textContent?.trim()).toBe('Personalizado');
-    expect(card.querySelector('[data-testid="pref-dec"]')?.getAttribute('aria-label')).toBe('Quitar 5 palabras');
-    expect(card.querySelector('[data-testid="pref-inc"]')?.getAttribute('aria-label')).toBe('Añadir 5 palabras');
+    expect(document.activeElement).toBe(input);
+
+    toggle.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-label')).toBe('Mostrar número personalizado');
+    expect(el.querySelector('[data-testid="pref-custom-panel"]')).toBeNull();
   });
 
   it('ajusta la preferencia de 5 en 5, con campo personalizado, la limita a 1–50 y la guarda', async () => {
@@ -91,6 +128,11 @@ describe('SettingsPage', () => {
     const value = (): string => el.querySelector('[data-testid="pref-value"]')!.textContent!.trim();
     const inc = el.querySelector<HTMLButtonElement>('[data-testid="pref-inc"]')!;
     const dec = el.querySelector<HTMLButtonElement>('[data-testid="pref-dec"]')!;
+
+    el.querySelector<HTMLButtonElement>('[data-testid="pref-custom-toggle"]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
 
     inc.click();
     fixture.detectChanges();
