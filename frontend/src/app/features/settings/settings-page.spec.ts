@@ -70,47 +70,64 @@ describe('SettingsPage', () => {
 
     const card = cols[1].querySelector<HTMLElement>('[data-testid="pref-new-cards"]')!;
     expect(card.querySelector('h3')?.textContent).toBe('Palabras nuevas al día');
-    expect(card.querySelector('.pref-card__hint')?.textContent).toContain('Por defecto, 10');
+    expect(card.querySelector('.pref-card__hint')).toBeNull();
+    const value = card.querySelector<HTMLOutputElement>('[data-testid="pref-value"]')!;
+    expect(value.textContent?.trim()).toBe(String(NEW_CARDS_PER_DAY_DEFAULT));
     const input = card.querySelector<HTMLInputElement>('[data-testid="pref-input"]')!;
     expect(input.value).toBe(String(NEW_CARDS_PER_DAY_DEFAULT));
-    expect(input.min).toBe('1');
-    expect(input.max).toBe('50');
-    expect(input.getAttribute('aria-label')).toBe('Palabras nuevas al día');
+    expect(input.type).toBe('text');
+    expect(input.getAttribute('inputmode')).toBe('numeric');
+    const label = card.querySelector('label[for="pref-custom-input"]')!;
+    expect(label.textContent?.trim()).toBe('Personalizado');
+    expect(card.querySelector('[data-testid="pref-dec"]')?.getAttribute('aria-label')).toBe('Quitar 5 palabras');
+    expect(card.querySelector('[data-testid="pref-inc"]')?.getAttribute('aria-label')).toBe('Añadir 5 palabras');
   });
 
-  it('ajusta la preferencia con botones y campo, la limita a 1–50 y la guarda', async () => {
+  it('ajusta la preferencia de 5 en 5, con campo personalizado, la limita a 1–50 y la guarda', async () => {
     localStorage.removeItem(NEW_CARDS_PER_DAY_KEY);
     const { fixture, el } = await setup();
 
     const input = (): HTMLInputElement => el.querySelector<HTMLInputElement>('[data-testid="pref-input"]')!;
+    const value = (): string => el.querySelector('[data-testid="pref-value"]')!.textContent!.trim();
     const inc = el.querySelector<HTMLButtonElement>('[data-testid="pref-inc"]')!;
     const dec = el.querySelector<HTMLButtonElement>('[data-testid="pref-dec"]')!;
 
     inc.click();
     fixture.detectChanges();
-    expect(input().value).toBe('11');
-    expect(localStorage.getItem(NEW_CARDS_PER_DAY_KEY)).toBe('11');
+    expect(value()).toBe('15');
+    expect(input().value).toBe('15');
+    expect(localStorage.getItem(NEW_CARDS_PER_DAY_KEY)).toBe('15');
 
     dec.click();
     fixture.detectChanges();
+    expect(value()).toBe('10');
     expect(input().value).toBe('10');
 
     input().value = '25';
     input().dispatchEvent(new Event('change'));
     fixture.detectChanges();
+    expect(value()).toBe('25');
     expect(input().value).toBe('25');
     expect(localStorage.getItem(NEW_CARDS_PER_DAY_KEY)).toBe('25');
+
+    input().value = '12';
+    input().dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(value()).toBe('12');
+    inc.click();
+    fixture.detectChanges();
+    expect(value()).toBe('17');
 
     input().value = '999';
     input().dispatchEvent(new Event('change'));
     fixture.detectChanges();
-    expect(input().value).toBe(String(NEW_CARDS_PER_DAY_MAX));
+    expect(value()).toBe(String(NEW_CARDS_PER_DAY_MAX));
     expect(inc.disabled).toBe(true);
 
     input().value = '0';
     input().dispatchEvent(new Event('change'));
     fixture.detectChanges();
-    expect(input().value).toBe('1');
+    expect(value()).toBe('1');
     expect(dec.disabled).toBe(true);
   });
 

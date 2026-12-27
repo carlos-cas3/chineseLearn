@@ -4,6 +4,7 @@ export const NEW_CARDS_PER_DAY_KEY = 'chineselearn.newCardsPerDay';
 export const NEW_CARDS_PER_DAY_DEFAULT = 10;
 export const NEW_CARDS_PER_DAY_MIN = 1;
 export const NEW_CARDS_PER_DAY_MAX = 50;
+export const NEW_CARDS_PER_DAY_STEP = 5;
 
 /** Lleva cualquier valor al entero permitido; si no es un número, devuelve el valor por defecto. */
 export function clampNewCardsPerDay(value: number): number {
