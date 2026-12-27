@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import {
-  NEW_CARDS_PER_DAY_DEFAULT,
   NEW_CARDS_PER_DAY_MAX,
   NEW_CARDS_PER_DAY_MIN,
+  NEW_CARDS_PER_DAY_STEP,
   PreferencesStore,
 } from '../../application/preferences-store';
 import { Topbar } from '../../shared/topbar';
@@ -31,47 +31,44 @@ import { Topbar } from '../../shared/topbar';
           <h2 class="settings-page__col-title" id="settings-prefs-title">Preferencias</h2>
           <article class="pref-card" data-testid="pref-new-cards">
             <h3 class="pref-card__title" id="pref-new-cards-title">Palabras nuevas al día</h3>
-            <p class="pref-card__hint" id="pref-new-cards-hint">
-              Máximo diario de palabras nuevas. Por defecto, {{ defaultLimit }}.
-            </p>
-            <div
-              class="pref-card__control"
-              role="group"
-              aria-labelledby="pref-new-cards-title"
-              aria-describedby="pref-new-cards-hint"
-            >
+            <div class="pref-card__control" role="group" aria-labelledby="pref-new-cards-title">
               <button
                 type="button"
                 class="pref-card__step"
                 data-testid="pref-dec"
-                aria-label="Quitar una palabra"
+                aria-label="Quitar 5 palabras"
                 [disabled]="prefs.newCardsPerDay() <= min"
                 (click)="step(-1)"
               >
                 −
               </button>
-              <input
-                class="pref-card__input"
-                data-testid="pref-input"
-                type="number"
-                inputmode="numeric"
-                aria-label="Palabras nuevas al día"
-                [attr.min]="min"
-                [attr.max]="max"
-                step="1"
-                [value]="prefs.newCardsPerDay()"
-                (change)="onInput($event)"
-              />
+              <output class="pref-card__value" data-testid="pref-value">{{ prefs.newCardsPerDay() }}</output>
               <button
                 type="button"
                 class="pref-card__step"
                 data-testid="pref-inc"
-                aria-label="Añadir una palabra"
+                aria-label="Añadir 5 palabras"
                 [disabled]="prefs.newCardsPerDay() >= max"
                 (click)="step(1)"
               >
                 +
               </button>
+            </div>
+            <div class="pref-card__custom">
+              <label class="pref-card__custom-label" for="pref-custom-input">Personalizado</label>
+              <input
+                id="pref-custom-input"
+                class="pref-card__input"
+                data-testid="pref-input"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                autocomplete="off"
+                maxlength="2"
+                [value]="prefs.newCardsPerDay()"
+                (change)="onCustom($event)"
+                (keydown.enter)="onCustom($event)"
+              />
             </div>
           </article>
         </section>
@@ -132,8 +129,7 @@ import { Topbar } from '../../shared/topbar';
       font-size: 0.95rem;
       font-weight: 650;
     }
-    .settings-empty__text,
-    .pref-card__hint {
+    .settings-empty__text {
       margin: 0;
       font-size: 0.86rem;
       line-height: 1.45;
@@ -153,7 +149,33 @@ import { Topbar } from '../../shared/topbar';
       display: flex;
       align-items: center;
       gap: 0.5rem;
+      margin-top: 0.8rem;
+    }
+    .pref-card__value {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 3.6rem;
+      height: 2.75rem;
+      padding: 0 0.4rem;
+      border: 1px solid var(--line-2);
+      border-radius: 0.6rem;
+      background: var(--bg);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .pref-card__custom {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
       margin-top: 0.9rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--line);
+    }
+    .pref-card__custom-label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-2);
     }
     .pref-card__step {
       width: 2.75rem;
@@ -172,12 +194,12 @@ import { Topbar } from '../../shared/topbar';
       opacity: 0.45;
     }
     .pref-card__input {
-      width: 3.6rem;
-      height: 2.75rem;
+      width: 4rem;
+      height: 2.4rem;
       padding: 0 0.3rem;
       border: 1px solid var(--line-2);
       border-radius: 0.6rem;
-      background: var(--bg);
+      background: var(--surface);
       color: var(--ink);
       font: inherit;
       font-weight: 700;
@@ -206,13 +228,12 @@ export class SettingsPage {
   protected readonly prefs = inject(PreferencesStore);
   protected readonly min = NEW_CARDS_PER_DAY_MIN;
   protected readonly max = NEW_CARDS_PER_DAY_MAX;
-  protected readonly defaultLimit = NEW_CARDS_PER_DAY_DEFAULT;
 
   protected step(delta: 1 | -1): void {
-    this.prefs.setNewCardsPerDay(this.prefs.newCardsPerDay() + delta);
+    this.prefs.setNewCardsPerDay(this.prefs.newCardsPerDay() + delta * NEW_CARDS_PER_DAY_STEP);
   }
 
-  protected onInput(event: Event): void {
+  protected onCustom(event: Event): void {
     const input = event.target as HTMLInputElement;
     const raw = input.value.trim();
     const next = raw === '' ? this.prefs.newCardsPerDay() : Number(raw);
