@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 import { ReviewPage, splitGloss } from './review-page';
 import { REVIEW_API, ReviewApi } from '../../core/ports/review-api';
 import { DueCard, ReviewRequest, Word } from '../../core/domain/models';
+import { provideRouter } from '@angular/router';
 
 function makeWord(hanzi: string, extra: Partial<Word> = {}): Word {
   return {
@@ -53,7 +54,7 @@ async function settle(fixture: ComponentFixture<ReviewPage>): Promise<void> {
 async function setup(api: FakeReviewApi) {
   await TestBed.configureTestingModule({
     imports: [ReviewPage],
-    providers: [{ provide: REVIEW_API, useValue: api }],
+    providers: [{ provide: REVIEW_API, useValue: api }, provideRouter([])],
   }).compileComponents();
   const fixture = TestBed.createComponent(ReviewPage);
   fixture.detectChanges();
@@ -88,6 +89,7 @@ describe('ReviewPage', () => {
     const active = modes.querySelector('.mode--active')!;
     expect(active.textContent?.trim()).toBe('Repaso');
     expect(active.getAttribute('aria-current')).toBe('page');
+    expect(active.getAttribute('href')).toBe('/review');
     const upcoming = modes.querySelector<HTMLButtonElement>('button.mode')!;
     expect(upcoming.textContent).toContain('Producción');
     expect(upcoming.disabled).toBe(true);
@@ -95,7 +97,15 @@ describe('ReviewPage', () => {
     const inner = navbar.querySelector('.navbar__inner')!;
     expect(inner).not.toBeNull();
     const level = navbar.querySelector('.navbar__level')!;
-    expect(inner.lastElementChild).toBe(level);
+    const end = inner.lastElementChild!;
+    expect(end.classList.contains('navbar__end')).toBe(true);
+    expect(end.querySelector('.navbar__level')).toBe(level);
+    const settings = end.querySelector<HTMLAnchorElement>('[data-testid="settings-toggle"]')!;
+    expect(settings.getAttribute('href')).toBe('/settings');
+    expect(settings.getAttribute('title')).toBe('Ajustes y preferencias');
+    expect(settings.getAttribute('aria-label')).toBe('Ajustes y preferencias');
+    expect(settings.textContent?.trim()).toBe('');
+    expect(settings.querySelector('svg')).not.toBeNull();
     expect(level.textContent).toContain('Nivel');
     expect(level.textContent).toContain('HSK 1');
   });
@@ -105,7 +115,7 @@ describe('ReviewPage', () => {
     api.queue = [makeCard(1, '爱')];
     const { el } = await setup(api);
 
-    const navbar = el.querySelector(':scope > header.navbar')!;
+    const navbar = el.querySelector(':scope > app-topbar header.navbar')!;
     const review = el.querySelector(':scope > main.review')!;
     expect(navbar).not.toBeNull();
     expect(review).not.toBeNull();
@@ -244,10 +254,10 @@ describe('ReviewPage', () => {
     const skip = el.querySelector<HTMLAnchorElement>('a.skip-link')!;
     expect(skip.getAttribute('href')).toBe('#repaso');
 
-    const header = el.querySelector(':scope > header.navbar')!;
+    const header = el.querySelector(':scope > app-topbar header.navbar')!;
     const main = el.querySelector(':scope > main.review')!;
     expect(main.id).toBe('repaso');
-    expect(header.parentElement).toBe(el);
+    expect(header.closest('app-topbar')?.parentElement).toBe(el);
     expect(el.querySelector('h1.sr-only')?.textContent).toBe('Repaso de vocabulario HSK 1');
 
     const brand = header.querySelector('p.navbar__brand')!;
